@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="POS Grosir untuk Kasir membantu mencatat transaksi, memantau stok, dan melihat omzet usaha dengan lebih praktis.">
+  <meta property="og:title" content="POS Grosir untuk Kasir">
+  <meta property="og:description" content="Kelola transaksi dan stok usaha dengan lebih praktis.">
+  <title>POS Grosir untuk Kasir</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101b2d;
+      --muted: #64748b;
+      --paper: #f7f8fa;
+      --line: #e5e9ef;
+      --amber: #f4a62a;
+      --green: #2f7658;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    header {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: .98rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--amber);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .nav-link {
+      color: #475569;
+      font-size: .92rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.04fr .96fr;
+      gap: 48px;
+      align-items: center;
+      padding: 66px 0 76px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      color: var(--green);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      content: "";
+    }
+
+    h1 {
+      max-width: 610px;
+      margin: 0;
+      font-size: clamp(2.55rem, 5vw, 4.5rem);
+      line-height: 1.06;
+      letter-spacing: -.065em;
+    }
+
+    h1 span { color: var(--green); }
+
+    .hero-copy {
+      max-width: 520px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: .92rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--ink); color: #fff; }
+    .button-primary:hover { background: #1c2b43; }
+    .button-secondary { border-color: #d7dde5; background: #fff; }
+
+    .availability {
+      margin: 12px 0 0;
+      color: #718096;
+      font-size: .8rem;
+    }
+
+    .preview {
+      position: relative;
+      padding: 25px;
+      border: 1px solid #e6e9ed;
+      border-radius: 25px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgb(16 27 45 / 10%);
+    }
+
+    .preview::before {
+      position: absolute;
+      z-index: -1;
+      top: -19px;
+      right: -17px;
+      width: 110px;
+      height: 110px;
+      border-radius: 32px;
+      background: #f9d68e;
+      content: "";
+      transform: rotate(12deg);
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .preview-title { font-size: .92rem; font-weight: 800; }
+    .live { color: var(--green); font-size: .72rem; font-weight: 750; }
+
+    .sales-card {
+      margin: 20px 0;
+      padding: 18px;
+      border-radius: 17px;
+      background: #f4f7f5;
+    }
+
+    .sales-label { color: var(--muted); font-size: .78rem; }
+    .sales-total { margin-top: 3px; font-size: 1.75rem; font-weight: 850; letter-spacing: -.04em; }
+    .sales-note { color: var(--green); font-size: .74rem; font-weight: 700; }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 2px;
+      border-bottom: 1px solid #eef0f3;
+      font-size: .82rem;
+    }
+
+    .item:last-child { border-bottom: 0; }
+    .item-name { font-weight: 700; }
+    .item-meta { display: block; color: var(--muted); font-size: .72rem; }
+    .item-price { font-weight: 750; white-space: nowrap; }
+
+    .features {
+      padding: 60px 0 76px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      max-width: 580px;
+      margin-bottom: 28px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.45rem);
+      line-height: 1.2;
+      letter-spacing: -.045em;
+    }
+
+    .section-heading p {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature {
+      min-height: 170px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .feature-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: #fff2d6;
+      font-size: 1.1rem;
+    }
+
+    .feature h3 { margin: 17px 0 5px; font-size: 1rem; }
+    .feature p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+    .closing {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 64px;
+      padding: 30px;
+      border-radius: 20px;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .closing h2 { font-size: 1.55rem; }
+    .closing p { margin: 7px 0 0; color: #c4cfdd; font-size: .9rem; }
+    .closing .button { flex: 0 0 auto; background: var(--amber); color: var(--ink); }
+
+    footer {
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 42px; padding: 44px 0 58px; }
+      .preview { max-width: 520px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .closing { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 420px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      header { height: 66px; }
+      .brand { font-size: .88rem; }
+      .brand-mark { width: 36px; height: 36px; }
+      .nav-link { font-size: .82rem; }
+      .preview { padding: 18px; }
+      .actions { flex-direction: column; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="#" aria-label="POS Grosir untuk Kasir, beranda">
+      <span class="brand-mark" aria-hidden="true">PG</span>
+      <span>POS Grosir untuk Kasir</span>
+    </a>
+    <a class="nav-link" href="#fitur">Fitur</a>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div>
+        <p class="eyebrow">Kasir lebih praktis</p>
+        <h1>Usaha rapi.<br><span>Transaksi lancar.</span></h1>
+        <p class="hero-copy">Bantu kelola transaksi, pantau stok, dan lihat omzet usaha dari satu aplikasi kasir yang praktis digunakan.</p>
+        <div class="actions">
+          <a class="button button-primary" href="./Kiwami%20Bento%20POS%20v3%20(14).html">Coba demo web <span aria-hidden="true">&nbsp;↗</span></a>
+          <a class="button button-secondary" href="#unduh">Unduh aplikasi</a>
+        </div>
+        <p class="availability" id="unduh">APK segera tersedia. Tautan unduhan akan ditambahkan di halaman ini.</p>
+      </div>
+
+      <div class="preview" aria-label="Pratinjau ringkasan penjualan">
+        <div class="preview-head">
+          <span class="preview-title">Ringkasan penjualan</span>
+          <span class="live">● Contoh tampilan</span>
+        </div>
+        <div class="sales-card">
+          <div class="sales-label">Contoh omzet hari ini</div>
+          <div class="sales-total">Rp —</div>
+          <div class="sales-note">Ringkasan penjualan</div>
+        </div>
+        <div class="item">
+          <div><span class="item-name">Transaksi kasir</span><span class="item-meta">Catat penjualan dengan mudah</span></div>
+          <span class="item-price">›</span>
+        </div>
+        <div class="item">
+          <div><span class="item-name">Stok barang</span><span class="item-meta">Pantau persediaan usaha</span></div>
+          <span class="item-price">›</span>
+        </div>
+        <div class="item">
+          <div><span class="item-name">Riwayat omzet</span><span class="item-meta">Lihat ringkasan penjualan</span></div>
+          <span class="item-price">›</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="wrap">
+        <div class="section-heading">
+          <p class="eyebrow">Fitur utama</p>
+          <h2>Hal penting untuk membantu usaha tetap terkendali.</h2>
+          <p>Kelola kegiatan kasir harian tanpa harus mencatat semuanya secara manual.</p>
+        </div>
+        <div class="feature-grid" id="fitur">
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">▤</span>
+            <h3>Transaksi kasir</h3>
+            <p>Catat penjualan dan lihat riwayat transaksi dengan lebih praktis.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">▦</span>
+            <h3>Pantau stok</h3>
+            <p>Kelola persediaan dan catat barang masuk dengan mudah.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon" aria-hidden="true">↗</span>
+            <h3>Lihat omzet</h3>
+            <p>Periksa ringkasan penjualan untuk membantu memantau usaha.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing wrap">
+      <div>
+        <h2>Siap mencoba POS Grosir untuk Kasir?</h2>
+        <p>Buka demo aplikasi di browser. Unduhan APK akan tersedia setelah tautannya ditambahkan.</p>
+      </div>
+      <a class="button" href="./Kiwami%20Bento%20POS%20v3%20(14).html">Buka demo</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© <span id="year"></span> POS Grosir untuk Kasir</div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

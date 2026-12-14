@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kiwami POS" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>Kiwami Bento POS v3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #b45309;
+      --accent-dark: #92400e;
+      --accent-soft: #fef3c7;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b91c1c;
+      --warn-soft: #fee2e2;
+      --slate: #1e293b;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+    header .badge {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 48px;
+      z-index: 19;
+    }
+    .tab-btn {
+      padding: 12px 6px;
+      border: 0;
+      background: transparent;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #fffbeb;
+    }
+    .container {
+      padding: 16px 20px;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    @media (min-width: 960px) {
+      .kasir-desktop-grid {
+        display: grid;
+        grid-template-columns: 1fr 390px;
+        gap: 18px;
+        align-items: start;
+      }
+      .kasir-desktop-right {
+        position: sticky;
+        top: 104px;
+      }
+      .menu-grid {
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Kasir Front Page - Tanpa HPP / Modal */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .channel-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ch-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .ch-btn.active {
+      background: var(--slate);
+      color: #fff;
+      border-color: var(--slate);
+    }
+    .cat-filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .cat-pill {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .cat-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .cat-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .cat-badge.minuman {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .menu-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .menu-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.38;
+      margin-bottom: 10px;
+    }
+    .menu-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 6px;
+    }
+    .menu-price {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .sisa-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .sisa-pill.low {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--accent-dark);
+    }
+    .btn-dark {
+      background: var(--slate);
+      color: #fff;
+      border: 0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 0;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tables & Forms */
+    .table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--slate);
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .num {
+      text-align: right;
+    }
+    .status-ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .status-low {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+    .input-compact {
+      width: 86px !important;
+      padding: 5px 7px !important;
+      text-align: right;
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .recipe-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fafafa;
+    }
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .recipe-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.82rem;
+    }
+    .recipe-row:last-child {
+      border-bottom: 0;
+    }
+    .recipe-add-bar {
+      display: grid;
+      grid-template-columns: 1fr 82px auto;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .draft-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      gap: 8px;
+    }
+    .log-item:last-child {
+      border-bottom: 0;
+    }
+
+    /* Keranjang Kasir, Modal Bayar, QRIS & Struk Thermal */
+    .cart-bar {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed #fde68a;
+      font-size: 0.84rem;
+      gap: 8px;
+    }
+    .cart-row:last-child {
+      border-bottom: 0;
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 6px;
+    }
+    .qty-stepper button {
+      border: 0;
+      background: transparent;
+      font-weight: 800;
+      font-size: 0.95rem;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .pay-method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pay-tab {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .pay-tab.active {
+      border-color: var(--accent);
+      background: #fffbeb;
+      color: var(--accent);
+    }
+    .qris-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .qris-frame {
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      margin: 6px auto;
+    }
+    .quick-cash-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .receipt-paper {
+      font-family: "Courier New", Courier, monospace;
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #0f172a;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+      #printableReceiptArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 58mm;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+    }
+
+    /* Custom Message Box & Inline Confirm Modal (Pengganti alert/confirm) */
+    .message-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fecaca;
+    }
+    .message-banner.show {
+      display: flex;
+    }
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .confirm-backdrop.show {
+      display: flex;
+    }
+    .confirm-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Layar Kunci Lisensi & Langganan Bulanan */
+    .license-lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .license-lock-overlay.show {
+      display: flex;
+    }
+    .license-lock-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+    }
+    .member-badge {
+      font-size: 0.72rem;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .member-badge.warn {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Aplikasi -->
+  <header>
+    <div>
+      <h1 id="headerBrandTitle">Kiwami Bento POS</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" id="memberStatusBadge" class="member-badge" onclick="openMemberInfoModal()">Member Aktif</button>
+      <button type="button" id="installPwaBtn" onclick="triggerPwaInstall()" style="font-size:0.72rem;background:#16a34a;color:#fff;border:1px solid #22c55e;padding:4px 10px;border-radius:9999px;font-weight:700;cursor:pointer;">+ Instal ke HP</button>
+      <button type="button" onclick="openGuideModal()" style="font-size:0.72rem;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:4px 9px;border-radius:9999px;font-weight:700;cursor:pointer;">Tutorial</button>
+      <button type="button" id="btStatusBtn" onclick="connectBluetoothPrinter()" style="font-size:0.72rem;background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28);padding:4px 9px;border-radius:9999px;font-weight:600;cursor:pointer;">BT Printer</button>
+    </div>
+  </header>
+
+  <!-- Navigasi 4 Tab Utama -->
+  <nav class="nav-bar" aria-label="Navigasi Utama">
+    <button class="tab-btn active" type="button" onclick="switchTab('kasir', this)">Kasir</button>
+    <button class="tab-btn" type="button" onclick="switchTab('stok', this)">Stok & Belanja</button>
+    <button class="tab-btn" type="button" onclick="switchTab('harga', this)">Atur Harga</button>
+    <button class="tab-btn" type="button" onclick="switchTab('master', this)">Menu & Resep</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- Kotak Pesan Peringatan / Informasi (Pengganti alert()) -->
+    <div id="messageBanner" class="message-banner" role="alert">
+      <span id="messageBannerText"></span>
+      <button type="button" class="btn-outline" onclick="clearMessage()">Tutup</button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: HALAMAN AWAL KASIR (DESKTOP 2-KOLOM + MOBILE)      -->
+    <!-- ========================================================= -->
+    <section id="tab-kasir" class="panel active">
+      <div class="kasir-desktop-grid">
+        <div class="kasir-desktop-left">
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-label">Omzet Penjualan</div>
+              <div class="kpi-val" id="kpiOmzet">Rp0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Terjual</div>
+              <div class="kpi-val" id="kpiPorsi">0 Porsi</div>
+            </div>
+          </div>
+
+          <div class="channel-bar">
+            <button class="ch-btn active" type="button" id="btnOffline" onclick="setChannel('offline')">Harga Offline / Takeaway</button>
+            <button class="ch-btn" type="button" id="btnOnline" onclick="setChannel('online')">Harga Online App</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+            <div class="cat-filter-bar" style="margin-bottom:0;">
+              <button class="cat-pill active" type="button" id="filterCatAll" onclick="setMenuCategoryFilter('all')">Semua Menu</button>
+              <button class="cat-pill" type="button" id="filterCatMakanan" onclick="setMenuCategoryFilter('Makanan')">Makanan / Bento</button>
+              <button class="cat-pill" type="button" id="filterCatMinuman" onclick="setMenuCategoryFilter('Minuman')">Varian Minuman</button>
+            </div>
+            <button type="button" class="btn-dark" style="padding:7px 12px;font-size:0.78rem;border-radius:9999px;" onclick="openQuickAddMenuSlot()">+ Slot Menu / Minuman</button>
+          </div>
+
+          <div class="menu-grid" id="menuContainer"></div>
+        </div>
+
+        <div class="kasir-desktop-right">
+          <!-- Keranjang Pesanan & Tombol Bayar -->
+          <div class="cart-bar" id="cartBox">
+            <div class="card-title" style="margin-bottom:6px;">
+              <span>Pesanan Aktif (<span id="cartItemCount">0</span> Item)</span>
+              <button class="btn-outline" type="button" onclick="clearCart()">Kosongkan</button>
+            </div>
+            <div id="cartItemsList">
+              <div style="font-size:0.8rem;color:var(--muted);">Pilih paket menu di sebelah kiri untuk masuk ke keranjang bayar.</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #fde68a;">
+              <div>
+                <div style="font-size:0.74rem;color:var(--muted);">Total Tagihan</div>
+                <div style="font-size:1.18rem;font-weight:800;color:var(--ink);" id="cartTotalDisplay">Rp0</div>
+              </div>
+              <button class="btn" type="button" style="width:auto;padding:10px 20px;font-size:0.92rem;" onclick="openPaymentModal()">Bayar & Cetak Bill</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Riwayat Transaksi</span>
+              <button class="btn-outline" type="button" onclick="requestResetSales()">Reset Omzet</button>
+            </div>
+            <div id="salesLogList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: STOK & INPUT BELANJA BARANG MASUK                  -->
+    <!-- ========================================================= -->
+    <section id="tab-stok" class="panel">
+      <div class="card">
+        <div class="card-title">Input Stok Barang Masuk (Restock)</div>
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="restockItemSelect">Pilih Bahan / Kemasan</label>
+            <select id="restockItemSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="restockPackQty">Jumlah Beli (Kemasan/Satuan Beli)</label>
+            <input type="number" id="restockPackQty" placeholder="Contoh: 2" min="0.1" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label for="restockDirectQty">Atau Tambah Langsung (Satuan Pakai)</label>
+            <input type="number" id="restockDirectQty" placeholder="Opsional (gram/pcs)" min="1" />
+          </div>
+        </div>
+        <button class="btn" type="button" onclick="submitRestock()">+ Tambahkan ke Stok</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kartu Stok Real-Time (22 Item)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Barang</th>
+                <th class="num">Sisa Stok</th>
+                <th>Satuan</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="stokTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: PENGATURAN GANTI HARGA JUAL & HARGA BELI           -->
+    <!-- ========================================================= -->
+    <section id="tab-harga" class="panel">
+      <div class="card">
+        <div class="card-title">Pengaturan Rekening & QRIS Merchant (Langsung ke Rekening)</div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">Atur rekening tujuan dan unggah gambar QRIS Statis resmi dari Bank/e-Wallet Anda agar dana pembayaran QRIS langsung masuk ke rekening Anda.</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cfgStoreName">Nama Outlet di Struk & QRIS</label>
+            <input type="text" id="cfgStoreName" placeholder="Kiwami Bento" />
+          </div>
+          <div class="form-group">
+            <label for="cfgBankName">Nama Bank / E-Wallet</label>
+            <input type="text" id="cfgBankName" placeholder="BCA / BRI / Mandiri / GoPay" />
+          </div>
+          <div class="form-group">
+            <label for="cfgAccountNumber">Nomor Rekening</label>
+            <input type="text" id="cfgAccountNumber" placeholder="Contoh: 1234567890" />
+          </div>
+          <div class="form-group">
+            <label for="cfgAccountHolder">Nama Pemilik Rekening</label>
+            <input type="text" id="cfgAccountHolder" placeholder="Nama sesuai buku tabungan" />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="cfgQrisPayload">String QRIS / Link Pembayaran (Opsional untuk QR Dinamis)</label>
+            <input type="text" id="cfgQrisPayload" placeholder="Tempel teks kode QRIS merchant Anda atau biarkan kosong untuk QR otomatis" />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="cfgQrisImageFile">Unggah Foto Kode QRIS Rekening Anda (JPG/PNG - Sangat Disarankan)</label>
+            <input type="file" id="cfgQrisImageFile" accept="image/*" onchange="handleQrisImageUpload(event)" style="font-size:0.8rem;" />
+            <div id="qrisImagePreviewWrap" style="margin-top:8px;display:none;align-items:center;gap:10px;">
+              <img id="qrisImagePreview" alt="Preview QRIS" style="width:72px;height:72px;object-fit:contain;border:1px solid var(--border);border-radius:8px;background:#fff;" />
+              <button type="button" class="btn-danger" onclick="removeQrisImage()">Hapus Gambar QRIS</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn" type="button" onclick="savePaymentSettings()">Simpan Pengaturan Rekening & QRIS</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ubah Harga Jual Menu Bento</div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">Perubahan harga jual langsung diterapkan pada layar Kasir.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Paket Menu</th>
+                <th class="num">Harga Offline (Rp)</th>
+                <th class="num">Harga Online (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="menuPriceTableBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn" type="button" onclick="saveMenuPrices()">Simpan Perubahan Harga Menu</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ubah Harga Beli & Isi Kemasan Bahan Baku</div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">Sesuaikan harga belanja riil Anda agar data master barang selalu akurat.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bahan / Kemasan</th>
+                <th>Satuan Beli</th>
+                <th class="num">Harga Beli (Rp)</th>
+                <th class="num">Isi Pakai</th>
+              </tr>
+            </thead>
+            <tbody id="masterPriceTableBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn" type="button" onclick="saveMasterPrices()">Simpan Perubahan Harga Bahan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: TAMBAH MENU BARU, EDIT GRAMASI RESEP & MASTER      -->
+    <!-- ========================================================= -->
+    <section id="tab-master" class="panel">
+
+      <!-- FORM TAMBAH PAKET MENU BARU -->
+      <div class="card">
+        <div class="card-title">
+          <span>+ Slot Tambah Menu Baru & Varian Minuman</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="newMenuCategory">Kategori Menu</label>
+            <select id="newMenuCategory" onchange="onNewMenuCategoryChange()">
+              <option value="Makanan">Makanan / Paket Bento</option>
+              <option value="Minuman">Minuman / Varian Drink</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newMenuName">Nama Menu / Varian Minuman</label>
+            <input type="text" id="newMenuName" placeholder="Contoh: Es Teh Manis / Paket Bento 4" />
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="newMenuDesc">Deskripsi Singkat Menu</label>
+            <input type="text" id="newMenuDesc" placeholder="Contoh: Teh melati dingin + es batu + cup 16oz" />
+          </div>
+          <div class="form-group">
+            <label for="newMenuPriceOff">Harga Jual Offline (Rp)</label>
+            <input type="number" id="newMenuPriceOff" value="25000" step="500" />
+          </div>
+          <div class="form-group">
+            <label for="newMenuPriceOn">Harga Jual Online App (Rp)</label>
+            <input type="number" id="newMenuPriceOn" value="31000" step="500" />
+          </div>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:10px;">
+          <div style="font-size:0.78rem;font-weight:700;margin-bottom:6px;">Susun Bahan & Takaran Gramasi / Pcs (Opsional untuk Minuman):</div>
+          <div class="recipe-add-bar" style="margin-top:0;padding-top:0;border-top:0;">
+            <select id="newMenuIngSelect"></select>
+            <input type="number" id="newMenuIngQty" placeholder="Takaran" min="0.1" step="0.1" />
+            <button class="btn-dark" type="button" onclick="addDraftIngredient()">+ Bahan</button>
+          </div>
+          <div id="draftIngredientList" style="margin-top:8px;"></div>
+        </div>
+
+        <button class="btn" type="button" onclick="createNewMenu()">Simpan ke Daftar Menu Kasir</button>
+      </div>
+
+      <!-- EDITOR GRAMASI RESEP MENU YANG SUDAH ADA -->
+      <div class="card">
+        <div class="card-title">Edit Takaran Gramasi Resep per Menu</div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0;">Ubah angka gramasi/pcs di bawah ini untuk menyesuaikan takaran pemotongan stok saat menu terjual:</p>
+        <div id="recipeEditorContainer"></div>
+      </div>
+
+      <!-- TABEL MASTER DATA BARANG & KEMASAN -->
+      <div class="card">
+        <div class="card-title">Master Data Barang & Kemasan (22 Item)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Kemasan Beli</th>
+                <th class="num">Harga Beli</th>
+                <th class="num">Konversi Pakai</th>
+                <th class="num">Harga / Satuan</th>
+              </tr>
+            </thead>
+            <tbody id="masterFullTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Modal Konfirmasi Kustom (Pengganti confirm()) -->
+  <div id="confirmBackdrop" class="confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <div style="font-weight:700;font-size:0.95rem;margin-bottom:6px;">Konfirmasi Tindakan</div>
+      <p id="confirmMessage" style="font-size:0.84rem;color:var(--muted);margin:0 0 14px;line-height:1.4;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-outline" onclick="closeConfirmModal()">Batal</button>
+        <button type="button" class="btn" style="width:auto;padding:7px 14px;" id="confirmOkBtn">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LAYAR KUNCI LISENSI / LANGGANAN BULANAN PEMBELI           -->
+  <!-- ========================================================= -->
+  <div id="licenseLockOverlay" class="license-lock-overlay" role="dialog" aria-modal="true">
+    <div class="license-lock-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:9999px;background:var(--warn-soft);color:var(--warn);" id="lockStatusPill">MASA AKTIF HABIS</span>
+        <button type="button" onclick="openAdminPinPrompt()" style="border:0;background:transparent;font-size:0.74rem;color:var(--muted);font-weight:700;cursor:pointer;text-decoration:underline;">Panel Seller</button>
+      </div>
+
+      <h2 style="margin:0 0 6px;font-size:1.18rem;font-weight:800;color:var(--ink);" id="lockTitleText">Aktivasi & Perpanjangan Member POS</h2>
+      <p style="margin:0 0 14px;font-size:0.82rem;color:var(--muted);line-height:1.45;" id="lockDescText">
+        Masa langganan aplikasi kasir Anda telah berakhir atau belum diaktifkan. Masukkan <strong>Kode Aktivasi Bulanan</strong> dari admin untuk membuka kembali akses kasir.
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:0.78rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:var(--muted);">Nama Toko:</span>
+          <strong id="lockStoreName">-</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:var(--muted);">Status Langganan:</span>
+          <strong id="lockExpInfo" style="color:var(--warn);">Tidak Aktif</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--muted);">ID Perangkat:</span>
+          <strong id="lockDeviceId" style="font-family:monospace;">-</strong>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <label for="activationCodeInput">Tempel Kode Aktivasi / Perpanjangan Bulanan</label>
+        <input type="text" id="activationCodeInput" placeholder="Contoh: KWM-eyJzdG9yZSI6..." style="font-family:monospace;font-size:0.82rem;" />
+      </div>
+
+      <div id="lockErrorMsg" style="display:none;background:var(--warn-soft);color:var(--warn);padding:8px 10px;border-radius:8px;font-size:0.78rem;font-weight:700;margin-bottom:10px;"></div>
+
+      <button type="button" class="btn" style="padding:12px;margin-bottom:8px;" onclick="submitActivationCode()">Aktifkan Sekarang</button>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="btn-dark" style="background:#15803d;padding:10px;" onclick="contactAdminWhatsapp()">Perpanjang via WA</button>
+        <button type="button" class="btn-outline" style="padding:10px;font-weight:700;" onclick="activateFreeTrial3Days()">Uji Coba 3 Hari</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL INFO STATUS MEMBER & PERPANJANGAN (UNTUK PEMBELI)   -->
+  <!-- ========================================================= -->
+  <div id="memberInfoBackdrop" class="confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="confirm-box" style="max-width:420px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-weight:800;font-size:1rem;">Status Lisensi & Member POS</div>
+        <button type="button" class="btn-outline" onclick="closeMemberInfoModal()">Tutup</button>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;font-size:0.82rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:var(--muted);">Nama Toko / Usaha:</span>
+          <strong id="infoMemberStore">Kiwami Bento</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:var(--muted);">Paket Lisensi:</span>
+          <strong id="infoMemberPlan">Owner / Aktif</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="color:var(--muted);">Berlaku Sampai:</span>
+          <strong id="infoMemberExp" style="color:var(--ok);">-</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--muted);">ID Perangkat:</span>
+          <strong id="infoMemberDevice" style="font-family:monospace;">-</strong>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px;">
+        <label for="memberRenewCodeInput">Masukkan Kode Perpanjangan Baru (Jika Ada)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="memberRenewCodeInput" placeholder="Tempel kode KWM-..." style="font-family:monospace;font-size:0.8rem;" />
+          <button type="button" class="btn" style="width:auto;padding:8px 14px;" onclick="renewFromMemberModal()">Aktivasi</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-dark" style="background:#15803d;" onclick="contactAdminWhatsapp()">Perpanjang via WA</button>
+        <button type="button" class="btn-outline" onclick="openAdminPinPrompt()">Panel Seller (Admin)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL PIN SELLER                                          -->
+  <!-- ========================================================= -->
+  <div id="adminPinBackdrop" class="confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="confirm-box" style="max-width:340px;">
+      <div style="font-weight:800;font-size:0.98rem;margin-bottom:6px;">Masuk Panel Seller (Owner)</div>
+      <p style="font-size:0.78rem;color:var(--muted);margin:0 0 10px;">Masukkan PIN Seller untuk membuat kode langganan bulanan pembeli (PIN Default: <strong>889900</strong>).</p>
+      <input type="password" id="adminPinInput" placeholder="Masukkan PIN Seller" style="margin-bottom:10px;text-align:center;font-weight:800;letter-spacing:3px;" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn-outline" onclick="closeAdminPinPrompt()">Batal</button>
+        <button type="button" class="btn" style="width:auto;padding:8px 16px;" onclick="verifyAdminPin()">Buka Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PANEL SELLER: GENERATOR KODE & LINK MEMBER BULANAN        -->
+  <!-- ========================================================= -->
+  <div id="sellerGeneratorBackdrop" class="confirm-backdrop" role="dialog" aria-modal="true">
+    <div class="confirm-box" style="max-width:480px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:800;font-size:1.02rem;">Panel Seller — Lisensi Bulanan POS</div>
+          <div style="font-size:0.74rem;color:var(--muted);">Buat kode aktivasi & link otomatis untuk pembeli Anda</div>
+        </div>
+        <button type="button" class="btn-outline" onclick="closeSellerGenerator()">Tutup</button>
+      </div>
+
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;margin-bottom:12px;">
+        <div class="form-grid">
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="genStoreName">Nama Usaha / Toko Pembeli (White-Label)</label>
+            <input type="text" id="genStoreName" placeholder="Contoh: Ayam Geprek Mas Budi" />
+          </div>
+          <div class="form-group">
+            <label for="genDurationDays">Durasi Langganan</label>
+            <select id="genDurationDays" onchange="onGenDurationChange()">
+              <option value="30">1 Bulan (30 Hari)</option>
+              <option value="90">3 Bulan (90 Hari)</option>
+              <option value="180">6 Bulan (180 Hari)</option>
+              <option value="365">1 Tahun (365 Hari)</option>
+              <option value="7">Trial (7 Hari)</option>
+              <option value="custom">Pilih Tanggal Manual</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="genExpDate">Tanggal Kedaluwarsa</label>
+            <input type="date" id="genExpDate" />
+          </div>
+          <div class="form-group">
+            <label for="genAdminWa">Nomor WhatsApp Admin (Anda)</label>
+            <input type="text" id="genAdminWa" placeholder="6281234567890" />
+          </div>
+          <div class="form-group">
+            <label for="genNewPin">PIN Panel Seller</label>
+            <input type="text" id="genNewPin" placeholder="889900" />
+          </div>
+        </div>
+        <button type="button" class="btn" onclick="generateBuyerLicense()">Buat Kode & Link Aktivasi Pembeli</button>
+      </div>
+
+      <div id="generatedResultBox" style="display:none;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:0.78rem;font-weight:800;color:var(--ok);margin-bottom:6px;" id="genResultSummary">Kode Berhasil Dibuat!</div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>1. Kode Lisensi Bulanan (Kirim ke WA Pembeli):</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="genOutputCode" readonly style="font-family:monospace;font-size:0.76rem;background:#fff;" />
+            <button type="button" class="btn-dark" onclick="copyTextField('genOutputCode', 'Kode lisensi disalin!')">Salin</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>2. Link Aktivasi Otomatis (Pembeli tinggal klik langsung aktif):</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="genOutputLink" readonly style="font-family:monospace;font-size:0.76rem;background:#fff;" />
+            <button type="button" class="btn-dark" onclick="copyTextField('genOutputLink', 'Link aktivasi disalin!')">Salin</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);padding-top:10px;">
+        <div style="font-size:0.76rem;font-weight:700;color:var(--muted);margin-bottom:8px;">Simulasi & Kontrol Perangkat Ini:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-outline" style="font-weight:700;" onclick="setOwnerUnlimitedMode()">Set Perangkat Ini: Owner</button>
+          <button type="button" class="btn-danger" style="padding:8px;font-size:0.78rem;" onclick="simulateExpiredLock()">Tes Tampilan Terkunci</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Tersimpan</div>
+
+  <script>
+    // Data master 22 bahan baku & kemasan beserta konversi beli ke satuan pakai
+    const DEFAULT_MASTER = [
+      { code: "BHN-01", name: "Beras Medium/Pulen (Nasi Matang)", cat: "Karbohidrat", buyUnit: "1 Kg", buyPrice: 14500, yieldQty: 2000, useUnit: "gram", stock: 10000, min: 3000 },
+      { code: "BHN-02", name: "Chicken Katsu Frozen", cat: "Protein Utama", buyUnit: "Pack (10 pcs)", buyPrice: 32000, yieldQty: 10, useUnit: "pcs", stock: 30, min: 10 },
+      { code: "BHN-03", name: "Nugget Egg Roll", cat: "Protein Utama", buyUnit: "Pack (18 pcs)", buyPrice: 34000, yieldQty: 18, useUnit: "pcs", stock: 36, min: 10 },
+      { code: "BHN-04", name: "Nugget Spicy Chicken", cat: "Protein Utama", buyUnit: "Pack (20 pcs)", buyPrice: 33000, yieldQty: 20, useUnit: "pcs", stock: 40, min: 10 },
+      { code: "BHN-05", name: "Nugget Shrimp Roll", cat: "Protein Utama", buyUnit: "Pack (20 pcs)", buyPrice: 35000, yieldQty: 20, useUnit: "pcs", stock: 40, min: 10 },
+      { code: "BHN-06", name: "Tempura Udang/Ikan", cat: "Protein Utama", buyUnit: "Pack (20 pcs)", buyPrice: 30000, yieldQty: 20, useUnit: "pcs", stock: 40, min: 10 },
+      { code: "BHN-07", name: "Daging Ayam Fillet (Teriyaki)", cat: "Protein Teriyaki", buyUnit: "1 Kg", buyPrice: 48000, yieldQty: 1000, useUnit: "gram", stock: 3000, min: 800 },
+      { code: "BHN-08", name: "Bawang Bombay (Teriyaki)", cat: "Bumbu & Sayur", buyUnit: "1 Kg", buyPrice: 32000, yieldQty: 1000, useUnit: "gram", stock: 1000, min: 300 },
+      { code: "BHN-09", name: "Saus Teriyaki", cat: "Bumbu & Saus", buyUnit: "Botol 1.000 ml", buyPrice: 28000, yieldQty: 1000, useUnit: "ml", stock: 1000, min: 300 },
+      { code: "BHN-10", name: "Minyak Goreng", cat: "Minyak & Gas", buyUnit: "Pouch 1.000 ml", buyPrice: 17500, yieldQty: 1000, useUnit: "ml", stock: 2000, min: 500 },
+      { code: "BHN-11", name: "Salad HokBen (Kol, Wortel, Mayo)", cat: "Sayur & Salad", buyUnit: "1 Porsi Set", buyPrice: 1800, yieldQty: 1, useUnit: "porsi", stock: 40, min: 10 },
+      { code: "BHN-12", name: "Sayur Pakcoy (Teppan)", cat: "Sayur & Salad", buyUnit: "1 Kg", buyPrice: 16000, yieldQty: 1000, useUnit: "gram", stock: 1000, min: 300 },
+      { code: "BHN-13", name: "Pecay / Sawi Putih (Teppan)", cat: "Sayur & Salad", buyUnit: "1 Kg", buyPrice: 12000, yieldQty: 1000, useUnit: "gram", stock: 1000, min: 300 },
+      { code: "BHN-14", name: "Wortel (Teppan)", cat: "Sayur & Salad", buyUnit: "1 Kg", buyPrice: 14000, yieldQty: 1000, useUnit: "gram", stock: 1000, min: 300 },
+      { code: "BHN-15", name: "Bumbu Teppan", cat: "Bumbu & Saus", buyUnit: "1 Porsi Set", buyPrice: 500, yieldQty: 1, useUnit: "porsi", stock: 40, min: 10 },
+      { code: "BHN-16", name: "Gas LPG & Operasional Dapur", cat: "Minyak & Gas", buyUnit: "1 Porsi", buyPrice: 600, yieldQty: 1, useUnit: "porsi", stock: 50, min: 15 },
+      { code: "KMS-01", name: "Box Bento LBHX + Tutup", cat: "Kemasan", buyUnit: "Pack (50 pcs)", buyPrice: 65000, yieldQty: 50, useUnit: "pcs", stock: 50, min: 15 },
+      { code: "KMS-02", name: "Sumpit Bambu Steril", cat: "Kemasan", buyUnit: "Pack (50 set)", buyPrice: 15000, yieldQty: 50, useUnit: "set", stock: 50, min: 15 },
+      { code: "KMS-03", name: "Saus Delmonte Sachet", cat: "Kemasan", buyUnit: "Pack (24 pcs)", buyPrice: 8500, yieldQty: 24, useUnit: "pcs", stock: 48, min: 15 },
+      { code: "KMS-04", name: "Plastik Klip (Saus Salad)", cat: "Kemasan", buyUnit: "Pack (100 pcs)", buyPrice: 6000, yieldQty: 100, useUnit: "pcs", stock: 100, min: 25 },
+      { code: "KMS-05", name: "Plastik OPP", cat: "Kemasan", buyUnit: "Pack (100 pcs)", buyPrice: 7000, yieldQty: 100, useUnit: "pcs", stock: 100, min: 25 },
+      { code: "KMS-06", name: "Tisu Makan", cat: "Kemasan", buyUnit: "Pack (200 lbr)", buyPrice: 8000, yieldQty: 200, useUnit: "pcs", stock: 200, min: 40 },
+      { code: "MNM-01", name: "Teh Celup / Teh Seduh Melati", cat: "Bahan Minuman", buyUnit: "Box (25 kantong)", buyPrice: 8500, yieldQty: 25, useUnit: "pcs", stock: 50, min: 10 },
+      { code: "MNM-02", name: "Gula Pasir / Sirup Gula", cat: "Bahan Minuman", buyUnit: "1 Kg", buyPrice: 17500, yieldQty: 1000, useUnit: "gram", stock: 2000, min: 400 },
+      { code: "MNM-03", name: "Bubuk Rasa (Lemon / Matcha / Coklat)", cat: "Bahan Minuman", buyUnit: "Pack 500 gr", buyPrice: 28000, yieldQty: 500, useUnit: "gram", stock: 1000, min: 200 },
+      { code: "MNM-04", name: "Cup Minuman + Tutup + Sedotan", cat: "Kemasan Minuman", buyUnit: "Pack (50 set)", buyPrice: 22000, yieldQty: 50, useUnit: "set", stock: 100, min: 20 }
+    ];
+
+    // Resep default Paket Bento Andalan 1, 2, 3 & Varian Minuman
+    const DEFAULT_MENUS = [
+      {
+        id: "P1",
+        category: "Makanan",
+        name: "Paket Bento Andalan 1",
+        desc: "Chicken Katsu 1 pcs, Nasi 200 gr, Salad HokBen, Chicken Teriyaki 80 gr, Box & Perlengkapan",
+        priceOffline: 25000,
+        priceOnline: 31000,
+        recipe: [
+          { code: "BHN-02", qty: 1 },
+          { code: "BHN-01", qty: 200 },
+          { code: "BHN-11", qty: 1 },
+          { code: "BHN-07", qty: 55 },
+          { code: "BHN-08", qty: 15 },
+          { code: "BHN-09", qty: 10 },
+          { code: "BHN-10", qty: 25 },
+          { code: "BHN-16", qty: 1 },
+          { code: "KMS-01", qty: 1 },
+          { code: "KMS-02", qty: 1 },
+          { code: "KMS-03", qty: 1 },
+          { code: "KMS-04", qty: 1 },
+          { code: "KMS-05", qty: 1 },
+          { code: "KMS-06", qty: 1 }
+        ]
+      },
+      {
+        id: "P2",
+        category: "Makanan",
+        name: "Paket Bento Andalan 2",
+        desc: "Egg Roll 1, Spicy Chicken 1, Shrimp Roll 1, Nasi 200 gr, Teriyaki 80 gr, Salad, Teppan 75 gr",
+        priceOffline: 25000,
+        priceOnline: 31000,
+        recipe: [
+          { code: "BHN-03", qty: 1 },
+          { code: "BHN-04", qty: 1 },
+          { code: "BHN-05", qty: 1 },
+          { code: "BHN-01", qty: 200 },
+          { code: "BHN-07", qty: 55 },
+          { code: "BHN-08", qty: 15 },
+          { code: "BHN-09", qty: 10 },
+          { code: "BHN-11", qty: 1 },
+          { code: "BHN-12", qty: 30 },
+          { code: "BHN-13", qty: 25 },
+          { code: "BHN-14", qty: 20 },
+          { code: "BHN-15", qty: 1 },
+          { code: "BHN-10", qty: 30 },
+          { code: "BHN-16", qty: 1 },
+          { code: "KMS-01", qty: 1 },
+          { code: "KMS-02", qty: 1 },
+          { code: "KMS-03", qty: 1 },
+          { code: "KMS-04", qty: 1 },
+          { code: "KMS-05", qty: 1 },
+          { code: "KMS-06", qty: 1 }
+        ]
+      },
+      {
+        id: "P3",
+        category: "Makanan",
+        name: "Paket Andalan 3",
+        desc: "Tempura 2 pcs, Nasi 200 gr, Chicken Teriyaki 80 gr, Salad HokBen, Sayuran Teppan 75 gr",
+        priceOffline: 25000,
+        priceOnline: 31000,
+        recipe: [
+          { code: "BHN-06", qty: 2 },
+          { code: "BHN-01", qty: 200 },
+          { code: "BHN-07", qty: 55 },
+          { code: "BHN-08", qty: 15 },
+          { code: "BHN-09", qty: 10 },
+          { code: "BHN-11", qty: 1 },
+          { code: "BHN-12", qty: 30 },
+          { code: "BHN-13", qty: 25 },
+          { code: "BHN-14", qty: 20 },
+          { code: "BHN-15", qty: 1 },
+          { code: "BHN-10", qty: 25 },
+          { code: "BHN-16", qty: 1 },
+          { code: "KMS-01", qty: 1 },
+          { code: "KMS-02", qty: 1 },
+          { code: "KMS-03", qty: 1 },
+          { code: "KMS-04", qty: 1 },
+          { code: "KMS-05", qty: 1 }
+        ]
+      },
+      {
+        id: "D1",
+        category: "Minuman",
+        name: "Es Teh Manis Jumbo",
+        desc: "Teh melati seduh segar + gula pasir 25 gr + Cup 16oz & sedotan",
+        priceOffline: 5000,
+        priceOnline: 7000,
+        recipe: [
+          { code: "MNM-01", qty: 1 },
+          { code: "MNM-02", qty: 25 },
+          { code: "MNM-04", qty: 1 }
+        ]
+      },
+      {
+        id: "D2",
+        category: "Minuman",
+        name: "Es Lemon Tea / Matcha Ice",
+        desc: "Minuman segar pendamping bento + Cup 16oz & sedotan",
+        priceOffline: 8000,
+        priceOnline: 11000,
+        recipe: [
+          { code: "MNM-03", qty: 20 },
+          { code: "MNM-02", qty: 15 },
+          { code: "MNM-04", qty: 1 }
+        ]
+      }
+    ];
+
+    // Memuat state tersimpan dari localStorage dengan fallback aman
+    function loadInitialState() {
+      try {
+        const rawV3 = localStorage.getItem("kiwami_bento_pos_v3");
+        if (rawV3) return JSON.parse(rawV3);
+        const rawV2 = localStorage.getItem("kiwami_bento_pos_v2");
+        if (rawV2) return JSON.parse(rawV2);
+      } catch (err) {
+        console.error("Gagal memuat state dari localStorage:", err);
+      }
+      return {
+        channel: "offline",
+        master: JSON.parse(JSON.stringify(DEFAULT_MASTER)),
+        menus: JSON.parse(JSON.stringify(DEFAULT_MENUS)),
+        sales: [],
+        paymentConfig: {
+          storeName: "Kiwami Bento",
+          bankName: "BCA",
+          accountNumber: "1234567890",
+          accountHolder: "Kiwami Bento Official",
+          qrisPayload: "",
+          qrisImageDataUrl: ""
+        }
+      };
+    }
+
+    let appState = loadInitialState();
+    // Pastikan bahan minuman & varian minuman default tersedia jika user memakai data lama
+    DEFAULT_MASTER.forEach(defItem => {
+      if (!appState.master.some(m => m.code === defItem.code)) {
+        appState.master.push(JSON.parse(JSON.stringify(defItem)));
+      }
+    });
+    appState.menus.forEach(m => {
+      if (!m.category) m.category = "Makanan";
+    });
+    if (!appState.menus.some(m => m.category === "Minuman")) {
+      DEFAULT_MENUS.filter(d => d.category === "Minuman").forEach(dm => {
+        appState.menus.push(JSON.parse(JSON.stringify(dm)));
+      });
+    }
+    if (!appState.paymentConfig) {
+      appState.paymentConfig = {
+        storeName: "Kiwami Bento",
+        bankName: "BCA",
+        accountNumber: "1234567890",
+        accountHolder: "Kiwami Bento Official",
+        qrisPayload: "",
+        qrisImageDataUrl: ""
+      };
+    }
+
+    // Keranjang belanja aktif sebelum dibayar, metode bayar, dan perangkat printer Bluetooth
+    let activeCart = [];
+    let selectedPayMethod = "Tunai";
+    let menuCategoryFilter = "all";
+    let lastCompletedReceiptSale = null;
+    let btPrinterCharacteristic = null;
+    let btPrinterDeviceName = "";
+
+    // Komposisi draf saat membuat paket menu baru
+    let draftRecipe = [
+      { code: "BHN-01", qty: 200 },
+      { code: "KMS-01", qty: 1 },
+      { code: "KMS-02", qty: 1 }
+    ];
+
+    let pendingConfirmAction = null;
+
+    function showMessage(text) {
+      const banner = document.getElementById("messageBanner");
+      const msgText = document.getElementById("messageBannerText");
+      msgText.textContent = text;
+      banner.classList.add("show");
+    }
+
+    function clearMessage() {
+      const banner = document.getElementById("messageBanner");
+      banner.classList.remove("show");
+    }
+
+    function openConfirmModal(message, onConfirm) {
+      pendingConfirmAction = onConfirm;
+      document.getElementById("confirmMessage").textContent = message;
+      document.getElementById("confirmBackdrop").classList.add("show");
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmAction = null;
+      document.getElementById("confirmBackdrop").classList.remove("show");
+    }
+
+    document.getElementById("confirmOkBtn").addEventListener("click", function () {
+      const action = pendingConfirmAction;
+      closeConfirmModal();
+      if (typeof action === "function") action();
+    });
+
+    function persist() {
+      try {
+        localStorage.setItem("kiwami_bento_pos_v3", JSON.stringify(appState));
+      } catch (err) {
+        showMessage("Penyimpanan browser penuh atau diblokir. Perubahan tetap aktif selama sesi ini.");
+      }
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function formatRp(num) {
+      return "Rp" + Math.round(num || 0).toLocaleString("id-ID");
+    }
+
+    function switchTab(tabName, btn) {
+      clearMessage();
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      const targetPanel = document.getElementById("tab-" + tabName);
+      if (targetPanel) targetPanel.classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function setChannel(ch) {
+      clearMessage();
+      appState.channel = ch;
+      document.getElementById("btnOffline").classList.toggle("active", ch === "offline");
+      document.getElementById("btnOnline").classList.toggle("active", ch === "online");
+      persist();
+    }
+
+    function setMenuCategoryFilter(cat) {
+      menuCategoryFilter = cat;
+      document.getElementById("filterCatAll").classList.toggle("active", cat === "all");
+      document.getElementById("filterCatMakanan").classList.toggle("active", cat === "Makanan");
+      document.getElementById("filterCatMinuman").classList.toggle("active", cat === "Minuman");
+      renderAll();
+    }
+
+    function openQuickAddMenuSlot() {
+      const masterTabBtn = document.querySelectorAll(".tab-btn")[3];
+      switchTab("master", masterTabBtn);
+      const nameInput = document.getElementById("newMenuName");
+      if (nameInput) {
+        nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => nameInput.focus(), 200);
+      }
+    }
+
+    function onNewMenuCategoryChange() {
+      const cat = document.getElementById("newMenuCategory").value;
+      const priceOff = document.getElementById("newMenuPriceOff");
+      const priceOn = document.getElementById("newMenuPriceOn");
+      if (cat === "Minuman") {
+        priceOff.value = 6000;
+        priceOn.value = 8500;
+        draftRecipe = [
+          { code: "MNM-01", qty: 1 },
+          { code: "MNM-02", qty: 20 },
+          { code: "MNM-04", qty: 1 }
+        ];
+      } else {
+        priceOff.value = 25000;
+        priceOn.value = 31000;
+        draftRecipe = [
+          { code: "BHN-01", qty: 200 },
+          { code: "KMS-01", qty: 1 },
+          { code: "KMS-02", qty: 1 }
+        ];
+      }
+      renderDraftIngredients();
+    }
+
+    function getMaxPortions(menu) {
+      if (!menu.recipe || menu.recipe.length === 0) return 999;
+      let minPortions = Infinity;
+      for (const req of menu.recipe) {
+        const item = appState.master.find(m => m.code === req.code);
+        if (!item || req.qty <= 0) continue;
+        const possible = Math.floor(item.stock / req.qty);
+        if (possible < minPortions) minPortions = possible;
+      }
+      return minPortions === Infinity ? 0 : minPortions;
+    }
+
+    function addToCart(menuId) {
+      clearMessage();
+      const menu = appState.menus.find(m => m.id === menuId);
+      if (!menu) return;
+
+      const existing = activeCart.find(c => c.menuId === menuId);
+      const nextQty = (existing ? existing.qty : 0) + 1;
+      const maxAvailable = getMaxPortions(menu);
+
+      if (nextQty > maxAvailable) {
+        showMessage(`Stok bahan untuk ${menu.name} hanya mencukupi ${maxAvailable} porsi.`);
+        return;
+      }
+
+      if (existing) {
+        existing.qty = nextQty;
+      } else {
+        activeCart.push({ menuId: menu.id, qty: 1 });
+      }
+      renderCart();
+      showToast(`+1 ${menu.name} masuk pesanan`);
+    }
+
+    function updateCartQty(menuId, delta) {
+      const idx = activeCart.findIndex(c => c.menuId === menuId);
+      if (idx === -1) return;
+      const menu = appState.menus.find(m => m.id === menuId);
+      const newQty = activeCart[idx].qty + delta;
+      if (newQty <= 0) {
+        activeCart.splice(idx, 1);
+      } else if (menu && newQty > getMaxPortions(menu)) {
+        showMessage(`Stok ${menu.name} maksimal ${getMaxPortions(menu)} porsi.`);
+        return;
+      } else {
+        activeCart[idx].qty = newQty;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      activeCart = [];
+      renderCart();
+    }
+
+    function getCartSummary() {
+      let totalAmount = 0;
+      let totalItems = 0;
+      const resolvedItems = [];
+
+      for (const entry of activeCart) {
+        const menu = appState.menus.find(m => m.id === entry.menuId);
+        if (!menu) continue;
+        const unitPrice = appState.channel === "online" ? menu.priceOnline : menu.priceOffline;
+        const subtotal = unitPrice * entry.qty;
+        totalAmount += subtotal;
+        totalItems += entry.qty;
+        resolvedItems.push({
+          menuId: menu.id,
+          menuName: menu.name,
+          qty: entry.qty,
+          unitPrice: unitPrice,
+          subtotal: subtotal
+        });
+      }
+      return { totalAmount, totalItems, resolvedItems };
+    }
+
+    function renderCart() {
+      const { totalAmount, totalItems, resolvedItems } = getCartSummary();
+      document.getElementById("cartItemCount").textContent = totalItems;
+      document.getElementById("cartTotalDisplay").textContent = formatRp(totalAmount);
+
+      const listEl = document.getElementById("cartItemsList");
+      if (resolvedItems.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--muted);">Pilih paket menu di atas untuk masuk ke keranjang bayar.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = resolvedItems.map(item => `
+        <div class="cart-row">
+          <div style="flex:1;">
+            <strong>${item.menuName}</strong>
+            <div style="font-size:0.74rem;color:var(--muted);">${formatRp(item.unitPrice)} x ${item.qty}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="qty-stepper">
+              <button type="button" onclick="updateCartQty('${item.menuId}', -1)">-</button>
+              <span style="font-weight:700;min-width:18px;text-align:center;">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${item.menuId}', 1)">+</button>
+            </div>
+            <strong style="min-width:74px;text-align:right;">${formatRp(item.subtotal)}</strong>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openPaymentModal() {
+      clearMessage();
+      const { totalAmount, totalItems } = getCartSummary();
+      if (totalItems === 0) {
+        showMessage("Keranjang masih kosong. Pilih minimal 1 menu terlebih dahulu sebelum menekan Bayar.");
+        return;
+      }
+
+      document.getElementById("payModalTotal").textContent = formatRp(totalAmount);
+      document.getElementById("cashReceivedInput").value = totalAmount;
+      updateCashChange();
+      renderQrisBox(totalAmount);
+      selectPayMethod("Tunai");
+      document.getElementById("paymentBackdrop").classList.add("show");
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentBackdrop").classList.remove("show");
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      document.getElementById("payTabTunai").classList.toggle("active", method === "Tunai");
+      document.getElementById("payTabQris").classList.toggle("active", method === "QRIS");
+      document.getElementById("payPanelTunai").style.display = method === "Tunai" ? "block" : "none";
+      document.getElementById("payPanelQris").style.display = method === "QRIS" ? "block" : "none";
+    }
+
+    function setExactCash() {
+      const { totalAmount } = getCartSummary();
+      document.getElementById("cashReceivedInput").value = totalAmount;
+      updateCashChange();
+    }
+
+    function addQuickCash(nominal) {
+      document.getElementById("cashReceivedInput").value = nominal;
+      updateCashChange();
+    }
+
+    function updateCashChange() {
+      const { totalAmount } = getCartSummary();
+      const paid = parseInt(document.getElementById("cashReceivedInput").value, 10) || 0;
+      const change = paid - totalAmount;
+      const el = document.getElementById("cashChangeDisplay");
+      if (change < 0) {
+        el.textContent = "Kurang " + formatRp(Math.abs(change));
+        el.style.color = "var(--warn)";
+      } else {
+        el.textContent = formatRp(change);
+        el.style.color = "var(--ok)";
+      }
+    }
+
+    // Generator SVG QR Code deterministik untuk tampilan QRIS ketika gambar statis belum diunggah
+    function generateDeterministicQrSvg(payloadText) {
+      const size = 21;
+      let hash = 2166136261;
+      for (let i = 0; i < payloadText.length; i++) {
+        hash ^= payloadText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c) => {
+        const inBox = (br, bc) => r >= br && r < br + 7 && c >= bc && c < bc + 7;
+        const borderOrCore = (br, bc) => {
+          const dr = r - br, dc = c - bc;
+          return dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+        };
+        if (inBox(0, 0)) return borderOrCore(0, 0);
+        if (inBox(0, size - 7)) return borderOrCore(0, size - 7);
+        if (inBox(size - 7, 0)) return borderOrCore(size - 7, 0);
+        return null;
+      };
+
+      let cells = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const f = isFinder(r, c);
+          let dark = false;
+          if (f !== null) {
+            dark = f;
+          } else {
+            const seed = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
+            dark = (seed % 11) < 5;
+          }
+          if (dark) {
+            cells += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1" fill="#0f172a" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size + 4} ${size + 4}" width="168" height="168" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/>${cells}</svg>`;
+    }
+
+    function renderQrisBox(totalAmount) {
+      const cfg = appState.paymentConfig || {};
+      const storeName = cfg.storeName || "Kiwami Bento";
+      const bankInfo = `${cfg.bankName || "Bank"} • ${cfg.accountNumber || "-"} a.n ${cfg.accountHolder || storeName}`;
+      document.getElementById("qrisMerchantLabel").textContent = `${storeName} • Tagihan ${formatRp(totalAmount)}`;
+      document.getElementById("qrisBankSummary").textContent = `Rekening Tujuan: ${bankInfo}`;
+
+      const visualEl = document.getElementById("qrisVisualContainer");
+      if (cfg.qrisImageDataUrl) {
+        visualEl.innerHTML = `<img src="${cfg.qrisImageDataUrl}" alt="QRIS ${storeName}" style="width:176px;height:176px;object-fit:contain;display:block;" />`;
+      } else {
+        const qrisData = cfg.qrisPayload
+          ? `${cfg.qrisPayload}|AMT:${totalAmount}`
+          : `QRIS|MERCHANT:${storeName}|BANK:${cfg.bankName}|ACC:${cfg.accountNumber}|HOLDER:${cfg.accountHolder}|AMT:${totalAmount}`;
+        visualEl.innerHTML = generateDeterministicQrSvg(qrisData);
+      }
+    }
+
+    function confirmAndCompletePayment() {
+      const { totalAmount, totalItems, resolvedItems } = getCartSummary();
+      if (totalItems === 0) return;
+
+      let paidAmount = totalAmount;
+      let changeAmount = 0;
+
+      if (selectedPayMethod === "Tunai") {
+        paidAmount = parseInt(document.getElementById("cashReceivedInput").value, 10) || 0;
+        if (paidAmount < totalAmount) {
+          showMessage(`Uang tunai kurang ${formatRp(totalAmount - paidAmount)}.`);
+          return;
+        }
+        changeAmount = paidAmount - totalAmount;
+      }
+
+      // Validasi agregat kebutuhan bahan baku untuk seluruh isi keranjang
+      const totalNeededByCode = {};
+      for (const itemEntry of resolvedItems) {
+        const menu = appState.menus.find(m => m.id === itemEntry.menuId);
+        if (!menu) continue;
+        for (const req of menu.recipe) {
+          totalNeededByCode[req.code] = (totalNeededByCode[req.code] || 0) + (req.qty * itemEntry.qty);
+        }
+      }
+
+      for (const code of Object.keys(totalNeededByCode)) {
+        const masterItem = appState.master.find(m => m.code === code);
+        if (!masterItem || masterItem.stock < totalNeededByCode[code]) {
+          showMessage(`Stok tidak cukup: ${masterItem ? masterItem.name : code} (butuh ${totalNeededByCode[code]}, sisa ${masterItem ? masterItem.stock : 0}).`);
+          return;
+        }
+      }
+
+      // Potong stok real-time
+      for (const code of Object.keys(totalNeededByCode)) {
+        const masterItem = appState.master.find(m => m.code === code);
+        masterItem.stock = Number((masterItem.stock - totalNeededByCode[code]).toFixed(4));
+      }
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+      const invoiceNo = "KB-" + now.getFullYear().toString().slice(-2) + String(now.getMonth() + 1).padStart(2, "0") + String(now.getDate()).padStart(2, "0") + "-" + String(now.getTime()).slice(-4);
+      const summaryLabel = resolvedItems.map(i => `${i.menuName} x${i.qty}`).join(", ");
+
+      const saleRecord = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        invoiceNo: invoiceNo,
+        date: dateStr,
+        time: timeStr,
+        menuName: summaryLabel,
+        items: resolvedItems,
+        channel: appState.channel === "online" ? "Online" : "Offline",
+        payMethod: selectedPayMethod,
+        price: totalAmount,
+        paidAmount: paidAmount,
+        changeAmount: changeAmount,
+        totalQty: totalItems
+      };
+
+      appState.sales.unshift(saleRecord);
+      lastCompletedReceiptSale = saleRecord;
+      const shouldAutoPrint = document.getElementById("autoPrintBtCheck").checked;
+
+      activeCart = [];
+      closePaymentModal();
+      persist();
+      showToast(`Lunas (${selectedPayMethod}) • ${formatRp(totalAmount)}`);
+      openReceiptModal(saleRecord, shouldAutoPrint);
+    }
+
+    function buildReceiptText(sale) {
+      const cfg = appState.paymentConfig || {};
+      const store = (cfg.storeName || "KIWAMI BENTO").toUpperCase();
+      const line = "--------------------------------";
+      let lines = [];
+      lines.push(store);
+      lines.push("Japanese Bento & Teriyaki");
+      lines.push(line);
+      lines.push(`No   : ${sale.invoiceNo || ("INV-" + sale.id)}`);
+      lines.push(`Tgl  : ${sale.date || ""} ${sale.time}`);
+      lines.push(`Order: ${sale.channel} (${sale.payMethod || "Tunai"})`);
+      lines.push(line);
+
+      const itemsList = sale.items && sale.items.length > 0
+        ? sale.items
+        : [{ menuName: sale.menuName, qty: 1, unitPrice: sale.price, subtotal: sale.price }];
+
+      for (const it of itemsList) {
+        lines.push(`${it.menuName}`);
+        const left = `  ${it.qty} x ${formatRp(it.unitPrice)}`;
+        const right = formatRp(it.subtotal);
+        const space = Math.max(1, 32 - left.length - right.length);
+        lines.push(left + " ".repeat(space) + right);
+      }
+
+      lines.push(line);
+      lines.push(`TOTAL      : ${formatRp(sale.price)}`);
+      if ((sale.payMethod || "Tunai") === "Tunai") {
+        lines.push(`TUNAI      : ${formatRp(sale.paidAmount || sale.price)}`);
+        lines.push(`KEMBALIAN  : ${formatRp(sale.changeAmount || 0)}`);
+      } else {
+        lines.push(`METODE     : QRIS LUNAS`);
+        lines.push(`REK TUJUAN : ${cfg.bankName || ""} ${cfg.accountNumber || ""}`);
+      }
+      lines.push(line);
+      lines.push("Terima kasih atas pesanan Anda!");
+      lines.push("\n\n");
+      return lines.join("\n");
+    }
+
+    function openReceiptModal(sale, autoTriggerBt) {
+      lastCompletedReceiptSale = sale;
+      document.getElementById("printableReceiptArea").textContent = buildReceiptText(sale);
+      document.getElementById("receiptBackdrop").classList.add("show");
+      if (autoTriggerBt && btPrinterCharacteristic) {
+        printReceiptViaBluetooth();
+      }
+    }
+
+    function openReceiptBySaleId(saleId) {
+      const sale = appState.sales.find(s => s.id === saleId);
+      if (!sale) return;
+      openReceiptModal(sale, false);
+    }
+
+    function closeReceiptModal() {
+      document.getElementById("receiptBackdrop").classList.remove("show");
+    }
+
+    function openGuideModal() {
+      document.getElementById("guideBackdrop").classList.add("show");
+    }
+
+    function closeGuideModal() {
+      document.getElementById("guideBackdrop").classList.remove("show");
+    }
+
+    // Mengunduh salinan lengkap aplikasi HTML ini ke penyimpanan perangkat pengguna
+    function downloadAppHtmlFile() {
+      try {
+        const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "index.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("File index.html berhasil diunduh ke HP!");
+      } catch (err) {
+        showMessage("Gagal mengunduh file otomatis. Anda juga bisa menyimpan halaman ini lewat menu browser.");
+      }
+    }
+
+    // Koneksi & Cetak ESC/POS ke Printer Thermal Bluetooth (58mm / 80mm) via Web Bluetooth API
+    async function connectBluetoothPrinter() {
+      clearMessage();
+      if (!navigator.bluetooth) {
+        showMessage("Browser ini tidak mendukung Web Bluetooth. Gunakan Google Chrome di Android/PC untuk cetak langsung ke printer thermal Bluetooth, atau gunakan tombol Print Browser.");
+        return false;
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            "000018f0-0000-1000-8000-00805f9b34fb",
+            "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+            "e7810a71-73ae-499d-8c15-faa9aef0c3f2"
+          ]
+        });
+        const server = await device.gatt.connect();
+        const services = await server.getPrimaryServices();
+        for (const svc of services) {
+          const chars = await svc.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) {
+              btPrinterCharacteristic = ch;
+              btPrinterDeviceName = device.name || "Thermal BT";
+              const btn = document.getElementById("btStatusBtn");
+              if (btn) btn.textContent = "BT: " + btPrinterDeviceName;
+              showToast("Terhubung ke " + btPrinterDeviceName);
+              return true;
+            }
+          }
+        }
+        showMessage("Perangkat Bluetooth terhubung, tetapi karakteristik cetak ESC/POS tidak ditemukan.");
+        return false;
+      } catch (err) {
+        if (err && err.name !== "NotFoundError") {
+          showMessage("Gagal menyambungkan printer Bluetooth: " + err.message);
+        }
+        return false;
+      }
+    }
+
+    async function printReceiptViaBluetooth() {
+      if (!lastCompletedReceiptSale) return;
+      if (!btPrinterCharacteristic) {
+        const connected = await connectBluetoothPrinter();
+        if (!connected) return;
+      }
+      try {
+        const receiptText = buildReceiptText(lastCompletedReceiptSale);
+        const encoder = new TextEncoder();
+        const initCmd = new Uint8Array([0x1B, 0x40]); // ESC @ Initialize printer
+        const bodyBytes = encoder.encode(receiptText);
+        const payload = new Uint8Array(initCmd.length + bodyBytes.length);
+        payload.set(initCmd, 0);
+        payload.set(bodyBytes, initCmd.length);
+
+        const chunkSize = 100;
+        for (let i = 0; i < payload.length; i += chunkSize) {
+          const chunk = payload.slice(i, i + chunkSize);
+          if (btPrinterCharacteristic.properties.writeWithoutResponse) {
+            await btPrinterCharacteristic.writeValueWithoutResponse(chunk);
+          } else {
+            await btPrinterCharacteristic.writeValue(chunk);
+          }
+        }
+        showToast("Bill terkirim ke printer Bluetooth");
+      } catch (err) {
+        btPrinterCharacteristic = null;
+        const btn = document.getElementById("btStatusBtn");
+        if (btn) btn.textContent = "BT Printer";
+        showMessage("Koneksi Bluetooth terputus. Silakan hubungkan ulang printer.");
+      }
+    }
+
+    function handleQrisImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        appState.paymentConfig.qrisImageDataUrl = e.target.result;
+        persist();
+        showToast("Gambar QRIS berhasil diunggah");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeQrisImage() {
+      appState.paymentConfig.qrisImageDataUrl = "";
+      const fileInput = document.getElementById("cfgQrisImageFile");
+      if (fileInput) fileInput.value = "";
+      persist();
+      showToast("Gambar QRIS dihapus");
+    }
+
+    function savePaymentSettings() {
+      clearMessage();
+      appState.paymentConfig.storeName = document.getElementById("cfgStoreName").value.trim() || "Kiwami Bento";
+      appState.paymentConfig.bankName = document.getElementById("cfgBankName").value.trim() || "BCA";
+      appState.paymentConfig.accountNumber = document.getElementById("cfgAccountNumber").value.trim();
+      appState.paymentConfig.accountHolder = document.getElementById("cfgAccountHolder").value.trim();
+      appState.paymentConfig.qrisPayload = document.getElementById("cfgQrisPayload").value.trim();
+      persist();
+      showToast("Pengaturan Rekening & QRIS disimpan");
+    }
+
+    function voidSale(saleId) {
+      const idx = appState.sales.findIndex(s => s.id === saleId);
+      if (idx === -1) return;
+      const sale = appState.sales[idx];
+      openConfirmModal(
+        `Batalkan transaksi ${sale.menuName} (${formatRp(sale.price)}) dan kembalikan stok bahannya?`,
+        function () {
+          if (sale.items && sale.items.length > 0) {
+            for (const itemEntry of sale.items) {
+              const menu = appState.menus.find(m => m.id === itemEntry.menuId);
+              if (menu) {
+                for (const req of menu.recipe) {
+                  const item = appState.master.find(m => m.code === req.code);
+                  if (item) item.stock = Number((item.stock + (req.qty * itemEntry.qty)).toFixed(4));
+                }
+              }
+            }
+          } else {
+            const menu = appState.menus.find(m => m.id === sale.menuId);
+            if (menu) {
+              for (const req of menu.recipe) {
+                const item = appState.master.find(m => m.code === req.code);
+                if (item) item.stock = Number((item.stock + req.qty).toFixed(4));
+              }
+            }
+          }
+          appState.sales.splice(idx, 1);
+          persist();
+          showToast("Transaksi dibatalkan & stok kembali");
+        }
+      );
+    }
+
+    function requestResetSales() {
+      openConfirmModal(
+        "Hapus seluruh riwayat omzet penjualan hari ini? (Sisa stok bahan baku tidak berubah).",
+        function () {
+          appState.sales = [];
+          persist();
+          showToast("Omzet & riwayat direset");
+        }
+      );
+    }
+
+    function submitRestock() {
+      clearMessage();
+      const code = document.getElementById("restockItemSelect").value;
+      const packQty = parseFloat(document.getElementById("restockPackQty").value);
+      const directQty = parseFloat(document.getElementById("restockDirectQty").value);
+
+      const item = appState.master.find(m => m.code === code);
+      if (!item) return;
+
+      let added = 0;
+      if (!isNaN(packQty) && packQty > 0) {
+        added = packQty * item.yieldQty;
+      } else if (!isNaN(directQty) && directQty > 0) {
+        added = directQty;
+      } else {
+        showMessage("Masukkan jumlah beli kemasan atau jumlah tambah stok satuan pakai terlebih dahulu.");
+        return;
+      }
+
+      item.stock = Number((item.stock + added).toFixed(4));
+      document.getElementById("restockPackQty").value = "";
+      document.getElementById("restockDirectQty").value = "";
+      persist();
+      showToast(`+${added.toLocaleString("id-ID")} ${item.useUnit} ${item.name}`);
+    }
+
+    function saveMenuPrices() {
+      clearMessage();
+      appState.menus.forEach(m => {
+        const offVal = parseInt(document.getElementById("priceOff_" + m.id).value, 10);
+        const onVal = parseInt(document.getElementById("priceOn_" + m.id).value, 10);
+        if (!isNaN(offVal) && offVal >= 0) m.priceOffline = offVal;
+        if (!isNaN(onVal) && onVal >= 0) m.priceOnline = onVal;
+      });
+      persist();
+      showToast("Harga jual menu diperbarui");
+    }
+
+    function saveMasterPrices() {
+      clearMessage();
+      appState.master.forEach(item => {
+        const bp = parseInt(document.getElementById("buyPrice_" + item.code).value, 10);
+        const yq = parseFloat(document.getElementById("yieldQty_" + item.code).value);
+        if (!isNaN(bp) && bp >= 0) item.buyPrice = bp;
+        if (!isNaN(yq) && yq > 0) item.yieldQty = yq;
+      });
+      persist();
+      showToast("Harga beli & konversi disimpan");
+    }
+
+    function addDraftIngredient() {
+      clearMessage();
+      const code = document.getElementById("newMenuIngSelect").value;
+      const qty = parseFloat(document.getElementById("newMenuIngQty").value);
+      if (!code || isNaN(qty) || qty <= 0) {
+        showMessage("Pilih bahan dan isi takaran gramasi atau jumlah yang valid.");
+        return;
+      }
+      const existing = draftRecipe.find(r => r.code === code);
+      if (existing) {
+        existing.qty = qty;
+      } else {
+        draftRecipe.push({ code, qty });
+      }
+      document.getElementById("newMenuIngQty").value = "";
+      renderDraftIngredients();
+    }
+
+    function removeDraftIngredient(code) {
+      draftRecipe = draftRecipe.filter(r => r.code !== code);
+      renderDraftIngredients();
+    }
+
+    function renderDraftIngredients() {
+      const box = document.getElementById("draftIngredientList");
+      if (!box) return;
+      if (draftRecipe.length === 0) {
+        box.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);">Belum ada bahan dipilih.</div>`;
+        return;
+      }
+      box.innerHTML = draftRecipe.map(r => {
+        const item = appState.master.find(m => m.code === r.code);
+        const label = item ? `${item.name} (${r.qty} ${item.useUnit})` : `${r.code} (${r.qty})`;
+        return `
+          <div class="draft-item">
+            <span><strong>${label}</strong></span>
+            <button type="button" class="btn-danger" onclick="removeDraftIngredient('${r.code}')">Hapus</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function createNewMenu() {
+      clearMessage();
+      const category = document.getElementById("newMenuCategory").value || "Makanan";
+      const name = document.getElementById("newMenuName").value.trim();
+      const desc = document.getElementById("newMenuDesc").value.trim();
+      const priceOff = parseInt(document.getElementById("newMenuPriceOff").value, 10);
+      const priceOn = parseInt(document.getElementById("newMenuPriceOn").value, 10);
+
+      if (!name) {
+        showMessage("Nama menu / varian minuman wajib diisi.");
+        return;
+      }
+
+      const prefix = category === "Minuman" ? "D" : "P";
+      const newId = prefix + Date.now().toString().slice(-4);
+      const autoDesc = desc || (draftRecipe.length > 0
+        ? draftRecipe.map(r => {
+            const item = appState.master.find(m => m.code === r.code);
+            return item ? `${item.name} ${r.qty} ${item.useUnit}` : r.code;
+          }).join(", ")
+        : (category === "Minuman" ? "Varian minuman segar" : "Menu paket spesial"));
+
+      appState.menus.push({
+        id: newId,
+        category: category,
+        name: name,
+        desc: autoDesc,
+        priceOffline: isNaN(priceOff) ? (category === "Minuman" ? 6000 : 25000) : priceOff,
+        priceOnline: isNaN(priceOn) ? (category === "Minuman" ? 8500 : 31000) : priceOn,
+        recipe: JSON.parse(JSON.stringify(draftRecipe))
+      });
+
+      document.getElementById("newMenuName").value = "";
+      document.getElementById("newMenuDesc").value = "";
+      onNewMenuCategoryChange();
+      persist();
+      showToast(`${category} "${name}" ditambahkan`);
+    }
+
+    function saveEditedRecipe(menuId) {
+      clearMessage();
+      const menu = appState.menus.find(m => m.id === menuId);
+      if (!menu) return;
+
+      const catInput = document.getElementById("editMenuCat_" + menuId);
+      const nameInput = document.getElementById("editMenuName_" + menuId);
+      const descInput = document.getElementById("editMenuDesc_" + menuId);
+      if (catInput) menu.category = catInput.value;
+      if (nameInput && nameInput.value.trim()) menu.name = nameInput.value.trim();
+      if (descInput) menu.desc = descInput.value.trim();
+
+      menu.recipe.forEach(req => {
+        const qtyEl = document.getElementById(`recQty_${menuId}_${req.code}`);
+        if (qtyEl) {
+          const val = parseFloat(qtyEl.value);
+          if (!isNaN(val) && val > 0) req.qty = val;
+        }
+      });
+
+      persist();
+      showToast(`Resep ${menu.name} disimpan`);
+    }
+
+    function addIngredientToExistingMenu(menuId) {
+      clearMessage();
+      const menu = appState.menus.find(m => m.id === menuId);
+      if (!menu) return;
+      const code = document.getElementById("addIngCode_" + menuId).value;
+      const qty = parseFloat(document.getElementById("addIngQty_" + menuId).value);
+      if (!code || isNaN(qty) || qty <= 0) {
+        showMessage("Pilih bahan dan isi takaran gramasi/pcs yang valid.");
+        return;
+      }
+      const existing = menu.recipe.find(r => r.code === code);
+      if (existing) {
+        existing.qty = qty;
+      } else {
+        menu.recipe.push({ code, qty });
+      }
+      persist();
+      showToast("Bahan ditambahkan ke resep");
+    }
+
+    function removeIngredientFromMenu(menuId, code) {
+      clearMessage();
+      const menu = appState.menus.find(m => m.id === menuId);
+      if (!menu) return;
+      if (menu.recipe.length <= 1) {
+        showMessage("Minimal harus ada 1 bahan di dalam menu.");
+        return;
+      }
+      menu.recipe = menu.recipe.filter(r => r.code !== code);
+      persist();
+      showToast("Bahan dihapus dari resep");
+    }
+
+    function deleteMenu(menuId) {
+      clearMessage();
+      if (appState.menus.length <= 1) {
+        showMessage("Minimal harus tersisa 1 paket menu.");
+        return;
+      }
+      const menu = appState.menus.find(m => m.id === menuId);
+      if (!menu) return;
+      openConfirmModal(
+        `Hapus paket menu "${menu.name}" dari daftar menu?`,
+        function () {
+          appState.menus = appState.menus.filter(m => m.id !== menuId);
+          persist();
+          showToast("Paket menu dihapus");
+        }
+      );
+    }
+
+    function renderAll() {
+      try {
+        // Sinkronisasi tombol channel harga
+        document.getElementById("btnOffline").classList.toggle("active", appState.channel === "offline");
+        document.getElementById("btnOnline").classList.toggle("active", appState.channel === "online");
+
+        // 1. KPI Kasir (Hanya Omzet & Porsi - Tanpa HPP)
+        const totalOmzet = appState.sales.reduce((acc, s) => acc + (s.price || 0), 0);
+        const totalSoldPortions = appState.sales.reduce((acc, s) => acc + (s.totalQty || 1), 0);
+        document.getElementById("kpiOmzet").textContent = formatRp(totalOmzet);
+        document.getElementById("kpiPorsi").textContent = totalSoldPortions + " Porsi";
+
+        // 2. Kartu Menu di Kasir
+        const menuCont = document.getElementById("menuContainer");
+        const filteredMenus = appState.menus.filter(m => {
+          const cat = m.category || "Makanan";
+          return menuCategoryFilter === "all" || cat === menuCategoryFilter;
+        });
+        menuCont.innerHTML = filteredMenus.map((m, idx) => {
+          const displayPrice = appState.channel === "online" ? m.priceOnline : m.priceOffline;
+          const maxP = getMaxPortions(m);
+          const cat = m.category || "Makanan";
+          const isDrink = cat === "Minuman";
+          const btnTag = isDrink ? "Minuman" : (m.id.startsWith("P") && m.id.length <= 3 ? m.id : `Paket ${idx + 1}`);
+          return `
+            <div class="menu-card">
+              <div>
+                <span class="cat-badge ${isDrink ? "minuman" : ""}">${isDrink ? "Minuman" : "Makanan / Bento"}</span>
+                <div class="menu-name">${m.name}</div>
+                <div class="menu-desc">${m.desc}</div>
+              </div>
+              <div>
+                <div class="menu-meta">
+                  <span class="menu-price">${formatRp(displayPrice)}</span>
+                  <span class="sisa-pill ${maxP <= 5 ? "low" : ""}">Sisa: ${maxP >= 999 ? "Ready" : maxP + " porsi"}</span>
+                </div>
+                <button class="btn" type="button" onclick="addToCart('${m.id}')">+ Tambah ${btnTag}</button>
+              </div>
+            </div>
+          `;
+        }).join("") + `
+          <div class="menu-card" style="border:2px dashed #cbd5e1;background:#f8fafc;justify-content:center;align-items:center;text-align:center;min-height:165px;">
+            <div style="font-weight:800;font-size:0.95rem;color:var(--ink);margin-bottom:4px;">+ Tambah Slot Menu Baru</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">Buat paket makanan baru atau varian minuman tambahan</div>
+            <button type="button" class="btn-dark" onclick="openQuickAddMenuSlot()">+ Buka Form Menu & Minuman</button>
+          </div>
+        `;
+
+        renderCart();
+
+        // 3. Riwayat Transaksi Kasir
+        const logCont = document.getElementById("salesLogList");
+        if (appState.sales.length === 0) {
+          logCont.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);">Belum ada transaksi hari ini.</div>`;
+        } else {
+          logCont.innerHTML = appState.sales.map(s => `
+            <div class="log-item">
+              <div style="flex:1;">
+                <strong>${s.menuName}</strong>
+                <div style="font-size:0.74rem;color:var(--muted);">${s.channel} • ${s.payMethod || "Tunai"} • ${s.time}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong>${formatRp(s.price)}</strong>
+                <button class="btn-outline" type="button" style="padding:4px 8px;font-size:0.74rem;" onclick="openReceiptBySaleId(${s.id})">Bill</button>
+                <button class="btn-danger" type="button" onclick="voidSale(${s.id})">Batal</button>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        // Sinkronisasi form pengaturan rekening & QRIS
+        const cfg = appState.paymentConfig || {};
+        document.getElementById("cfgStoreName").value = cfg.storeName || "";
+        document.getElementById("cfgBankName").value = cfg.bankName || "";
+        document.getElementById("cfgAccountNumber").value = cfg.accountNumber || "";
+        document.getElementById("cfgAccountHolder").value = cfg.accountHolder || "";
+        document.getElementById("cfgQrisPayload").value = cfg.qrisPayload || "";
+        const previewWrap = document.getElementById("qrisImagePreviewWrap");
+        const previewImg = document.getElementById("qrisImagePreview");
+        if (cfg.qrisImageDataUrl) {
+          previewImg.src = cfg.qrisImageDataUrl;
+          previewWrap.style.display = "flex";
+        } else {
+          previewWrap.style.display = "none";
+        }
+
+        // 4. Dropdown Restock, Dropdown Bahan Menu Baru & Tabel Stok
+        const restockSel = document.getElementById("restockItemSelect");
+        const prevCode = restockSel.value;
+        const masterOptions = appState.master.map(item =>
+          `<option value="${item.code}">${item.code} - ${item.name} (${item.useUnit})</option>`
+        ).join("");
+        restockSel.innerHTML = appState.master.map(item =>
+          `<option value="${item.code}">${item.code} - ${item.name} (1 ${item.buyUnit} = ${item.yieldQty} ${item.useUnit})</option>`
+        ).join("");
+        if (prevCode) restockSel.value = prevCode;
+
+        const newIngSel = document.getElementById("newMenuIngSelect");
+        const prevNewIng = newIngSel.value;
+        newIngSel.innerHTML = masterOptions;
+        if (prevNewIng) newIngSel.value = prevNewIng;
+        renderDraftIngredients();
+
+        const stokBody = document.getElementById("stokTableBody");
+        stokBody.innerHTML = appState.master.map(item => {
+          const isLow = item.stock <= item.min;
+          return `
+            <tr>
+              <td><strong>${item.code}</strong></td>
+              <td>${item.name}</td>
+              <td class="num"><strong>${Number(item.stock).toLocaleString("id-ID")}</strong></td>
+              <td>${item.useUnit}</td>
+              <td class="${isLow ? "status-low" : "status-ok"}">${isLow ? "RESTOCK" : "AMAN"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        // 5. Tabel Pengaturan Harga Jual & Harga Beli
+        document.getElementById("menuPriceTableBody").innerHTML = appState.menus.map(m => `
+          <tr>
+          <td><strong>${m.name}</strong></td>
+            <td class="num"><input type="number" class="input-compact" id="priceOff_${m.id}" value="${m.priceOffline}" step="500" /></td>
+            <td class="num"><input type="number" class="input-compact" id="priceOn_${m.id}" value="${m.priceOnline}" step="500" /></td>
+          </tr>
+        `).join("");
+
+        document.getElementById("masterPriceTableBody").innerHTML = appState.master.map(item => `
+          <tr>
+            <td><strong>${item.name}</strong><br><span style="font-size:0.72rem;color:var(--muted);">${item.code}</span></td>
+            <td>${item.buyUnit}</td>
+            <td class="num"><input type="number" class="input-compact" id="buyPrice_${item.code}" value="${item.buyPrice}" step="500" /></td>
+            <td class="num"><input type="number" class="input-compact" id="yieldQty_${item.code}" value="${item.yieldQty}" /> <span style="font-size:0.74rem;">${item.useUnit}</span></td>
+          </tr>
+        `).join("");
+
+        // 6. Editor Gramasi Resep per Menu
+        const recipeEditor = document.getElementById("recipeEditorContainer");
+        recipeEditor.innerHTML = appState.menus.map(m => {
+          const rowsHtml = m.recipe.map(req => {
+            const item = appState.master.find(x => x.code === req.code);
+            const itemName = item ? item.name : req.code;
+            const unit = item ? item.useUnit : "";
+            return `
+              <div class="recipe-row">
+                <div style="flex:1;">
+                  <strong>${itemName}</strong> <span style="font-size:0.72rem;color:var(--muted);">(${req.code})</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input type="number" class="input-compact" id="recQty_${m.id}_${req.code}" value="${req.qty}" min="0.1" step="0.1" />
+                  <span style="font-size:0.76rem;min-width:36px;">${unit}</span>
+                  <button type="button" class="btn-danger" onclick="removeIngredientFromMenu('${m.id}', '${req.code}')">X</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="recipe-box">
+              <div class="recipe-header">
+                <div style="flex:1;">
+                  <div style="display:flex;gap:6px;margin-bottom:5px;">
+                    <select id="editMenuCat_${m.id}" style="width:135px;font-weight:700;font-size:0.78rem;">
+                      <option value="Makanan" ${(m.category || "Makanan") === "Makanan" ? "selected" : ""}>Makanan</option>
+                      <option value="Minuman" ${m.category === "Minuman" ? "selected" : ""}>Minuman</option>
+                    </select>
+                    <input type="text" id="editMenuName_${m.id}" value="${m.name}" style="font-weight:700;" />
+                  </div>
+                  <input type="text" id="editMenuDesc_${m.id}" value="${m.desc}" style="font-size:0.78rem;color:var(--muted);" />
+                </div>
+                <button type="button" class="btn-danger" onclick="deleteMenu('${m.id}')">Hapus Menu</button>
+              </div>
+
+              <div>${rowsHtml}</div>
+
+              <div class="recipe-add-bar">
+                <select id="addIngCode_${m.id}">${masterOptions}</select>
+                <input type="number" id="addIngQty_${m.id}" placeholder="Qty" min="0.1" step="0.1" />
+                <button type="button" class="btn-outline" onclick="addIngredientToExistingMenu('${m.id}')">+ Bahan</button>
+              </div>
+
+              <div style="margin-top:9px;">
+                <button class="btn" type="button" onclick="saveEditedRecipe('${m.id}')">Simpan Perubahan Resep ${m.name}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // 7. Tabel Master Barang Lengkap
+        document.getElementById("masterFullTableBody").innerHTML = appState.master.map(item => {
+          const unitCost = item.buyPrice / (item.yieldQty || 1);
+          return `
+            <tr>
+              <td><strong>${item.code}</strong></td>
+              <td>${item.name}</td>
+              <td>${item.cat}</td>
+              <td>${item.buyUnit}</td>
+              <td class="num">${formatRp(item.buyPrice)}</td>
+              <td class="num">${Number(item.yieldQty).toLocaleString("id-ID")} ${item.useUnit}</td>
+              <td class="num">${formatRp(unitCost)}/${item.useUnit}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error("Gagal merender tampilan POS:", err);
+        showMessage("Terjadi kesalahan saat menampilkan data aplikasi.");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      initMembershipLicenseSystem();
+      setupPwaInstallSupport();
+      renderAll();
+    });
+
+    // =========================================================================
+    // SISTEM LISENSI BULANAN, WHITE-LABEL & KUNCI MASA AKTIF (SAAS / RESELLER)
+    // =========================================================================
+    const LICENSE_SECRET_SALT = "KWM_POS_SAAS_2026_SECURE_KEY";
+    const LICENSE_STORAGE_KEY = "kiwami_pos_membership_v1";
+    const SELLER_CFG_KEY = "kiwami_pos_seller_cfg_v1";
+
+    function getDeviceFingerprint() {
+      let devId = localStorage.getItem("kiwami_pos_device_id");
+      if (!devId) {
+        devId = "DEV-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Date.now().toString().slice(-4);
+        localStorage.setItem("kiwami_pos_device_id", devId);
+      }
+      return devId;
+    }
+
+    function getSellerConfig() {
+      try {
+        const raw = localStorage.getItem(SELLER_CFG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        adminPin: "889900",
+        adminWa: "6281234567890"
+      };
+    }
+
+    function saveSellerConfig(cfg) {
+      localStorage.setItem(SELLER_CFG_KEY, JSON.stringify(cfg));
+    }
+
+    // Hash tanda tangan deterministik agar kode lisensi tidak bisa dipalsukan manual
+    function computeLicenseSignature(storeName, expDateStr, planLabel) {
+      const raw = `${LICENSE_SECRET_SALT}|${storeName.trim().toUpperCase()}|${expDateStr}|${planLabel}`;
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).toUpperCase();
+    }
+
+    function encodeLicenseToken(payloadObj) {
+      const jsonStr = JSON.stringify(payloadObj);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      return "KWM-" + b64;
+    }
+
+    function decodeAndVerifyLicenseToken(tokenStr) {
+      try {
+        if (!tokenStr || typeof tokenStr !== "string") return null;
+        const clean = tokenStr.trim();
+        if (!clean.startsWith("KWM-")) return null;
+        const b64 = clean.slice(4);
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        const data = JSON.parse(jsonStr);
+        if (!data || !data.s || !data.e || !data.sig) return null;
+        const plan = data.p || "Member Bulanan";
+        const expectedSig = computeLicenseSignature(data.s, data.e, plan);
+        if (data.sig !== expectedSig) return null;
+        return {
+          storeName: data.s,
+          expDate: data.e,
+          plan: plan,
+          adminWa: data.w || ""
+        };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function getTodayIsoLocal() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function calcRemainingDays(expDateStr) {
+      if (!expDateStr || expDateStr === "UNLIMITED") return 9999;
+      const today = new Date(getTodayIsoLocal() + "T00:00:00");
+      const exp = new Date(expDateStr + "T23:59:59");
+      const diffMs = exp.getTime() - today.getTime();
+      return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr || isoStr === "UNLIMITED") return "Selamanya (Owner)";
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    function getCurrentLicense() {
+      try {
+        const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      // Default awal untuk pemilik utama aplikasi agar langsung bisa dipakai sebelum dibagikan ke pembeli
+      const defaultOwner = {
+        storeName: appState.paymentConfig?.storeName || "Kiwami Bento",
+        expDate: "UNLIMITED",
+        plan: "Owner Mode",
+        adminWa: getSellerConfig().adminWa
+      };
+      localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(defaultOwner));
+      return defaultOwner;
+    }
+
+    function applyLicenseToApp(lic) {
+      localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(lic));
+      if (lic.adminWa) {
+        const sc = getSellerConfig();
+        sc.adminWa = lic.adminWa;
+        saveSellerConfig(sc);
+      }
+      if (lic.storeName && appState && appState.paymentConfig) {
+        appState.paymentConfig.storeName = lic.storeName;
+        try {
+          localStorage.setItem("kiwami_bento_pos_v3", JSON.stringify(appState));
+        } catch (e) {}
+      }
+      refreshLicenseUI();
+    }
+
+    function initMembershipLicenseSystem() {
+      // Cek apakah ada parameter aktivasi otomatis di URL (?key=KWM-...)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlKey = params.get("key") || params.get("license");
+        if (urlKey) {
+          const parsed = decodeAndVerifyLicenseToken(urlKey);
+          if (parsed) {
+            applyLicenseToApp(parsed);
+            // Bersihkan parameter ?key dari URL agar rapi
+            if (window.history && window.history.replaceState) {
+              const cleanUrl = window.location.origin + window.location.pathname;
+              window.history.replaceState({}, document.title, cleanUrl);
+            }
+            setTimeout(() => showToast(`Lisensi ${parsed.storeName} aktif s/d ${formatIndoDate(parsed.expDate)}!`), 400);
+          }
+        }
+      } catch (e) {}
+
+      refreshLicenseUI();
+    }
+
+    function refreshLicenseUI() {
+      const lic = getCurrentLicense();
+      const remDays = calcRemainingDays(lic.expDate);
+      const isExpired = remDays <= 0;
+      const devId = getDeviceFingerprint();
+
+      // Update branding nama toko di header & title
+      const brandTitle = lic.storeName ? `${lic.storeName} POS` : "Kiwami Bento POS";
+      const headerEl = document.getElementById("headerBrandTitle");
+      if (headerEl) headerEl.textContent = brandTitle;
+      document.title = brandTitle;
+
+      // Update badge status member di header
+      const badgeEl = document.getElementById("memberStatusBadge");
+      if (badgeEl) {
+        if (lic.expDate === "UNLIMITED") {
+          badgeEl.textContent = "Owner Mode";
+          badgeEl.classList.remove("warn");
+        } else if (isExpired) {
+          badgeEl.textContent = "Masa Aktif Habis";
+          badgeEl.classList.add("warn");
+        } else {
+          badgeEl.textContent = `Aktif (${remDays} hr)`;
+          badgeEl.classList.toggle("warn", remDays <= 3);
+        }
+      }
+
+      // Isi informasi di modal info member
+      const infoStore = document.getElementById("infoMemberStore");
+      if (infoStore) infoStore.textContent = lic.storeName || "-";
+      const infoPlan = document.getElementById("infoMemberPlan");
+      if (infoPlan) infoPlan.textContent = lic.plan || "Member Bulanan";
+      const infoExp = document.getElementById("infoMemberExp");
+      if (infoExp) {
+        infoExp.textContent = lic.expDate === "UNLIMITED"
+          ? "Selamanya (Owner)"
+          : `${formatIndoDate(lic.expDate)} (${remDays > 0 ? "Sisa " + remDays + " hari" : "Habis"})`;
+        infoExp.style.color = isExpired ? "var(--warn)" : "var(--ok)";
+      }
+      const infoDev = document.getElementById("infoMemberDevice");
+      if (infoDev) infoDev.textContent = devId;
+
+      // Tampilkan atau sembunyikan layar kunci jika masa aktif habis
+      const lockOverlay = document.getElementById("licenseLockOverlay");
+      if (lockOverlay) {
+        if (isExpired) {
+          document.getElementById("lockStoreName").textContent = lic.storeName || "Belum Terdaftar";
+          document.getElementById("lockExpInfo").textContent = `Habis pada ${formatIndoDate(lic.expDate)}`;
+          document.getElementById("lockDeviceId").textContent = devId;
+          lockOverlay.classList.add("show");
+        } else {
+          lockOverlay.classList.remove("show");
+        }
+      }
+    }
+
+    function submitActivationCode() {
+      const code = document.getElementById("activationCodeInput").value.trim();
+      const errBox = document.getElementById("lockErrorMsg");
+      const parsed = decodeAndVerifyLicenseToken(code);
+
+      if (!parsed) {
+        errBox.textContent = "Kode aktivasi tidak valid atau salah ketik. Pastikan menyalin seluruh kode KWM-...";
+        errBox.style.display = "block";
+        return;
+      }
+
+      if (calcRemainingDays(parsed.expDate) <= 0) {
+        errBox.textContent = `Kode ini sudah kedaluwarsa (${formatIndoDate(parsed.expDate)}). Minta kode perpanjangan baru ke Admin.`;
+        errBox.style.display = "block";
+        return;
+      }
+
+      errBox.style.display = "none";
+      document.getElementById("activationCodeInput").value = "";
+      applyLicenseToApp(parsed);
+      renderAll();
+      showToast(`Berhasil! ${parsed.storeName} aktif s/d ${formatIndoDate(parsed.expDate)}`);
+    }
+
+    function renewFromMemberModal() {
+      const code = document.getElementById("memberRenewCodeInput").value.trim();
+      const parsed = decodeAndVerifyLicenseToken(code);
+      if (!parsed) {
+        showMessage("Kode perpanjangan tidak valid. Pastikan menyalin kode lengkap dari Admin.");
+        return;
+      }
+      if (calcRemainingDays(parsed.expDate) <= 0) {
+        showMessage("Kode tersebut sudah melewati tanggal berlaku.");
+        return;
+      }
+      document.getElementById("memberRenewCodeInput").value = "";
+      applyLicenseToApp(parsed);
+      closeMemberInfoModal();
+      renderAll();
+      showToast(`Masa aktif diperpanjang s/d ${formatIndoDate(parsed.expDate)}`);
+    }
+
+    function activateFreeTrial3Days() {
+      const alreadyTrial = localStorage.getItem("kiwami_pos_trial_used");
+      const errBox = document.getElementById("lockErrorMsg");
+      if (alreadyTrial) {
+        errBox.textContent = "Masa uji coba gratis 3 hari sudah pernah digunakan di perangkat ini. Silakan hubungi Admin untuk langganan bulanan.";
+        errBox.style.display = "block";
+        return;
+      }
+      localStorage.setItem("kiwami_pos_trial_used", "1");
+      const exp = addDaysIso(3);
+      applyLicenseToApp({
+        storeName: "Toko Demo POS",
+        expDate: exp,
+        plan: "Trial 3 Hari",
+        adminWa: getSellerConfig().adminWa
+      });
+      renderAll();
+      showToast("Uji coba gratis 3 hari aktif!");
+    }
+
+    function contactAdminWhatsapp() {
+      const lic = getCurrentLicense();
+      const sc = getSellerConfig();
+      const waNumber = (lic.adminWa || sc.adminWa || "6281234567890").replace(/[^0-9]/g, "");
+      const devId = getDeviceFingerprint();
+      const msg = `Halo Admin, saya ingin aktivasi / perpanjangan langganan bulanan Aplikasi Kasir POS.\n\nNama Toko: ${lic.storeName || "-"}\nID Perangkat: ${devId}\nStatus: ${lic.expDate === "UNLIMITED" ? "Aktif" : "Exp " + lic.expDate}`;
+      const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    function openMemberInfoModal() {
+      refreshLicenseUI();
+      document.getElementById("memberInfoBackdrop").classList.add("show");
+    }
+
+    function closeMemberInfoModal() {
+      document.getElementById("memberInfoBackdrop").classList.remove("show");
+    }
+
+    function openAdminPinPrompt() {
+      closeMemberInfoModal();
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinBackdrop").classList.add("show");
+      setTimeout(() => document.getElementById("adminPinInput").focus(), 120);
+    }
+
+    function closeAdminPinPrompt() {
+      document.getElementById("adminPinBackdrop").classList.remove("show");
+    }
+
+    function verifyAdminPin() {
+      const inputPin = document.getElementById("adminPinInput").value.trim();
+      const sc = getSellerConfig();
+      if (inputPin !== sc.adminPin) {
+        showMessage("PIN Seller salah! (PIN default: 889900)");
+        return;
+      }
+      closeAdminPinPrompt();
+      openSellerGenerator();
+    }
+
+    function openSellerGenerator() {
+      const sc = getSellerConfig();
+      document.getElementById("genAdminWa").value = sc.adminWa || "6281234567890";
+      document.getElementById("genNewPin").value = sc.adminPin || "889900";
+      document.getElementById("genDurationDays").value = "30";
+      document.getElementById("genExpDate").value = addDaysIso(30);
+      document.getElementById("generatedResultBox").style.display = "none";
+      document.getElementById("sellerGeneratorBackdrop").classList.add("show");
+    }
+
+    function closeSellerGenerator() {
+      document.getElementById("sellerGeneratorBackdrop").classList.remove("show");
+    }
+
+    function onGenDurationChange() {
+      const val = document.getElementById("genDurationDays").value;
+      if (val !== "custom") {
+        document.getElementById("genExpDate").value = addDaysIso(parseInt(val, 10));
+      }
+    }
+
+    function generateBuyerLicense() {
+      const storeName = document.getElementById("genStoreName").value.trim();
+      const expDate = document.getElementById("genExpDate").value;
+      const adminWa = document.getElementById("genAdminWa").value.trim();
+      const newPin = document.getElementById("genNewPin").value.trim();
+
+      if (!storeName) {
+        showMessage("Isi Nama Usaha / Toko Pembeli terlebih dahulu.");
+        return;
+      }
+      if (!expDate) {
+        showMessage("Pilih tanggal kedaluwarsa langganan.");
+        return;
+      }
+
+      // Simpan konfigurasi seller (WA & PIN)
+      const sc = getSellerConfig();
+      if (adminWa) sc.adminWa = adminWa;
+      if (newPin) sc.adminPin = newPin;
+      saveSellerConfig(sc);
+
+      const durVal = document.getElementById("genDurationDays").value;
+      const planLabel = durVal === "7" ? "Trial 7 Hari" : (durVal === "365" ? "Member Tahunan" : "Member Bulanan");
+      const sig = computeLicenseSignature(storeName, expDate, planLabel);
+
+      const token = encodeLicenseToken({
+        s: storeName,
+        e: expDate,
+        p: planLabel,
+        w: sc.adminWa,
+        sig: sig
+      });
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const activationLink = `${baseUrl}?key=${encodeURIComponent(token)}`;
+
+      document.getElementById("genResultSummary").textContent = `Lisensi "${storeName}" aktif s/d ${formatIndoDate(expDate)}`;
+      document.getElementById("genOutputCode").value = token;
+      document.getElementById("genOutputLink").value = activationLink;
+      document.getElementById("generatedResultBox").style.display = "block";
+      showToast("Kode & Link aktivasi berhasil dibuat!");
+    }
+
+    function copyTextField(inputId, toastMsg) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast(toastMsg || "Disalin ke clipboard");
+      } catch (e) {
+        showMessage("Gagal menyalin otomatis, silakan blok teks dan salin manual.");
+      }
+    }
+
+    function setOwnerUnlimitedMode() {
+      applyLicenseToApp({
+        storeName: appState.paymentConfig?.storeName || "Kiwami Bento",
+        expDate: "UNLIMITED",
+        plan: "Owner Mode",
+        adminWa: getSellerConfig().adminWa
+      });
+      closeSellerGenerator();
+      renderAll();
+      showToast("Perangkat diset ke Owner Mode (Unlimited)");
+    }
+
+    function simulateExpiredLock() {
+      const lic = getCurrentLicense();
+      applyLicenseToApp({
+        storeName: lic.storeName || "Toko Contoh Member",
+        expDate: "2024-01-01",
+        plan: "Member Bulanan",
+        adminWa: getSellerConfig().adminWa
+      });
+      closeSellerGenerator();
+      showToast("Simulasi layar terkunci ditampilkan");
+    }
+
+    // Dukungan Instalasi PWA (Manifest Dinamis, Ikon SVG Data URI, Service Worker & Prompt Instal Chrome)
+    let deferredInstallPrompt = null;
+
+    function createAppIconDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#0f172a"/>
+        <rect x="36" y="36" width="440" height="440" rx="88" fill="#1e293b" stroke="#f59e0b" stroke-width="12"/>
+        <circle cx="256" cy="215" r="95" fill="#fef3c7"/>
+        <path d="M165 225 Q256 295 347 225 Z" fill="#b45309"/>
+        <text x="256" y="385" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="68" fill="#ffffff">KIWAMI</text>
+        <text x="256" y="432" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="34" fill="#fbbf24">BENTO POS</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function setupPwaInstallSupport() {
+      try {
+        const iconUrl = createAppIconDataUrl();
+        const appleLink = document.getElementById("appleTouchIconLink");
+        if (appleLink) appleLink.href = iconUrl;
+
+        const manifestObj = {
+          name: "Kiwami Bento POS v3",
+          short_name: "Kiwami POS",
+          description: "Aplikasi Kasir, Stok, QRIS & Cetak Bill Bluetooth Kiwami Bento",
+          start_url: window.location.href,
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById("pwaManifestLink");
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        // Daftarkan Service Worker inline jika dijalankan melalui HTTPS / localhost
+        if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost")) {
+          const swCode = `
+            const CACHE_NAME = 'kiwami-bento-pos-v3';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const resClone = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn("Inisialisasi PWA:", err);
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("installPwaBtn");
+      if (btn) {
+        btn.style.display = "inline-block";
+        btn.textContent = "+ Instal ke HP";
+      }
+    });
+
+    window.addEventListener("appinstalled", function () {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("installPwaBtn");
+      if (btn) btn.style.display = "none";
+      showToast("Kiwami Bento POS berhasil diinstal ke layar utama!");
+    });
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+
+      if (window.location.protocol === "file:" || window.location.protocol === "about:" || window.location.protocol === "blob:") {
+        openGuideModal();
+        showMessage("Chrome tidak mengizinkan instalasi langsung dari file lokal/pratinjau. Unggah file ke Netlify Drop (https://) lalu buka di Chrome untuk menginstal.");
+      } else {
+        openGuideModal();
+        showMessage("Ketuk ikon titik tiga (⋮) di pojok kanan atas Chrome lalu pilih 'Instal aplikasi' atau 'Tambahkan ke layar utama'.");
+      }
+    }
+  </script>
+</body>
+</html>
